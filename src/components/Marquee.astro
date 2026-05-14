@@ -1,0 +1,36 @@
+---
+interface Props {
+  items?: string[];
+}
+
+const {
+  items = [
+    'Sergers',
+    'Hand sewing',
+    'Free patterns',
+    '1-to-1 help',
+    'Beginner-friendly',
+    'New tutorials Tuesdays',
+  ],
+} = Astro.props;
+
+// Duplicate the items so the marquee scrolls seamlessly
+const seq = [...items, ...items];
+---
+
+<div
+  class="overflow-hidden whitespace-nowrap py-4 border-y-2 border-ink"
+  style="background: var(--teal); color: var(--cream);"
+>
+  <div
+    class="inline-flex gap-10 items-center font-display font-bold text-[1.35rem] -tracking-[0.015em]"
+    style="animation: scroll 30s linear infinite; font-variation-settings: 'opsz' 96;"
+  >
+    {seq.map((item, i) => (
+      <span class="inline-flex items-center gap-10">
+        {item}
+        <em class="not-italic text-pink text-[1.2rem]">✦</em>
+      </span>
+    ))}
+  </div>
+</div>

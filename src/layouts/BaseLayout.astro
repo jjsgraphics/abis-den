@@ -1,0 +1,64 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { getSiteSettings } from '../lib/queries';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** When true, no <main> wrapper is rendered (e.g. for the Studio route). */
+  bare?: boolean;
+}
+
+const { title, description, bare = false } = Astro.props;
+const settings = await getSiteSettings();
+
+const siteName = settings?.siteName ?? "Abi's Den";
+const fullTitle = title ? `${title} · ${siteName}` : `${siteName} — Sewing made simple`;
+const metaDescription =
+  description ??
+  settings?.defaultDescription ??
+  'Sewing made simple, not dumbed down. Tutorials, classes and 1-to-1 help for sewists of every level.';
+
+const canonical = new URL(Astro.url.pathname, Astro.site).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonical} />
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={metaDescription} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={siteName} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+
+    <meta name="theme-color" content="#FAF6F0" />
+  </head>
+  <body>
+    {bare ? (
+      <slot />
+    ) : (
+      <>
+        <Nav />
+        <main>
+          <slot />
+        </main>
+        <Footer />
+      </>
+    )}
+  </body>
+</html>

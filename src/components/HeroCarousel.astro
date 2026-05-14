@@ -1,0 +1,197 @@
+---
+import { urlFor } from '../lib/sanity';
+import type { SanityImage } from '../lib/types';
+
+interface Props {
+  images?: SanityImage[];
+  /** Auto-advance interval in ms. Set to 0 to disable auto-advance. */
+  interval?: number;
+}
+
+const { images = [], interval = 5500 } = Astro.props;
+const hasImages = images.length > 0;
+const isCarousel = images.length > 1;
+---
+
+<div
+  class="relative w-full overflow-hidden rounded-md bg-pink-light"
+  style="aspect-ratio: 4/3;"
+  data-carousel
+  data-interval={interval}
+  role={isCarousel ? 'region' : undefined}
+  aria-label={isCarousel ? 'Hero photo carousel' : undefined}
+  aria-roledescription={isCarousel ? 'carousel' : undefined}
+>
+  {hasImages ? (
+    <div class="absolute inset-0" data-track>
+      {images.map((img, i) => (
+        <div
+          class="absolute inset-0 transition-opacity duration-700 ease-in-out"
+          style={`opacity: ${i === 0 ? 1 : 0};`}
+          data-slide
+          data-index={i}
+          aria-hidden={i !== 0}
+        >
+          <img
+            src={urlFor(img).width(1600).height(1200).fit('crop').auto('format').url()}
+            srcset={[
+              `${urlFor(img).width(800).height(600).fit('crop').auto('format').url()} 800w`,
+              `${urlFor(img).width(1200).height(900).fit('crop').auto('format').url()} 1200w`,
+              `${urlFor(img).width(1600).height(1200).fit('crop').auto('format').url()} 1600w`,
+            ].join(', ')}
+            sizes="(max-width: 920px) 100vw, 60vw"
+            alt={img.alt ?? ''}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            class="w-full h-full object-cover"
+            style={img.lqip ? `background-image: url(${img.lqip}); background-size: cover;` : ''}
+          />
+          {img.caption && (
+            <span
+              class="absolute top-5 left-5 bg-surface text-ink px-3 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] font-bold border-[1.5px] border-ink"
+              style="box-shadow: 3px 3px 0 var(--ink);"
+            >
+              {img.caption}
+            </span>
+          )}
+        </div>
+      ))}
+    </div>
+  ) : (
+    <!-- Placeholder when no Sanity images yet -->
+    <div
+      class="absolute inset-0 flex items-center justify-center text-center p-10"
+      style="background: linear-gradient(135deg, #C3E8EE 0%, #5BC0CC 100%);"
+    >
+      <div class="text-white">
+        <div class="font-script font-bold text-3xl mb-2">Photo of Abi</div>
+        <p class="text-sm opacity-90 max-w-[28ch] mx-auto">
+          Add hero photos in Sanity → Home page → Hero photos to populate this carousel.
+        </p>
+      </div>
+    </div>
+  )}
+
+  {isCarousel && (
+    <div class="absolute bottom-5 left-5 right-5 flex gap-2" data-indicators>
+      {images.map((_, i) => (
+        <button
+          type="button"
+          class="flex-1 h-1 rounded-full bg-white/40 transition-all hover:bg-white/70 cursor-pointer relative overflow-hidden"
+          data-indicator
+          data-index={i}
+          aria-label={`Go to slide ${i + 1}`}
+          aria-current={i === 0 ? 'true' : 'false'}
+        >
+          <span
+            class="absolute inset-0 bg-white origin-left scale-x-0"
+            data-progress
+          ></span>
+        </button>
+      ))}
+    </div>
+  )}
+</div>
+
+<script>
+  type CarouselEl = HTMLElement & { _carouselTimer?: number };
+
+  function initCarousel(carousel: CarouselEl) {
+    const slides = Array.from(carousel.querySelectorAll<HTMLElement>('[data-slide]'));
+    const indicators = Array.from(
+      carousel.querySelectorAll<HTMLButtonElement>('[data-indicator]')
+    );
+    const interval = parseInt(carousel.dataset.interval ?? '5500', 10);
+    if (slides.length <= 1 || interval === 0) return;
+
+    let current = 0;
+    let paused = false;
+
+    function show(index: number) {
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.style.opacity = active ? '1' : '0';
+        slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      indicators.forEach((ind, i) => {
+        ind.setAttribute('aria-current', i === index ? 'true' : 'false');
+        const progress = ind.querySelector<HTMLElement>('[data-progress]');
+        if (progress) {
+          progress.style.transition = 'none';
+          progress.style.transform = 'scaleX(0)';
+          if (i === index) {
+            // Force reflow so transition restarts
+            progress.offsetHeight;
+            progress.style.transition = `transform ${interval}ms linear`;
+            progress.style.transform = 'scaleX(1)';
+          }
+        }
+      });
+      current = index;
+    }
+
+    function next() {
+      if (paused) return;
+      show((current + 1) % slides.length);
+    }
+
+    function start() {
+      stop();
+      carousel._carouselTimer = window.setInterval(next, interval);
+    }
+
+    function stop() {
+      if (carousel._carouselTimer) {
+        clearInterval(carousel._carouselTimer);
+        carousel._carouselTimer = undefined;
+      }
+    }
+
+    indicators.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        show(i);
+        start();
+      });
+    });
+
+    // Pause on hover (desktop)
+    carousel.addEventListener('mouseenter', () => {
+      paused = true;
+      stop();
+    });
+    carousel.addEventListener('mouseleave', () => {
+      paused = false;
+      start();
+    });
+
+    // Pause when tab is hidden
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    // Touch swipe
+    let touchStart = 0;
+    carousel.addEventListener(
+      'touchstart',
+      (e) => {
+        touchStart = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+    carousel.addEventListener('touchend', (e) => {
+      const diff = touchStart - e.changedTouches[0].clientX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) show((current + 1) % slides.length);
+        else show((current - 1 + slides.length) % slides.length);
+        start();
+      }
+    });
+
+    // Kick it off
+    show(0);
+    start();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((c) => initCarousel(c as any));
+</script>

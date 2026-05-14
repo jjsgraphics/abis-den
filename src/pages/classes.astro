@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ClassCard from '../components/ClassCard.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getClassesPage } from '../lib/queries';
+
+const classes = await getClassesPage();
+
+const eyebrow = classes?.eyebrow ?? 'Learn together';
+const title = classes?.title ?? 'Classes & workshops';
+const intro = classes?.intro;
+const classList = classes?.classes ?? [];
+const formHeading = classes?.formHeading ?? 'Interested in a class?';
+const formIntro =
+  classes?.formIntro ??
+  "Drop me a line and I'll get back to you with dates, costs and what to bring.";
+---
+
+<BaseLayout title={classes?.seoTitle ?? title} description={classes?.seoDescription}>
+  <section class="section relative overflow-hidden">
+    <div class="blob" style="top: 10%; right: -80px; width: 260px; height: 260px; background: var(--teal-l);"></div>
+
+    <div class="wrap relative z-10">
+      <div class="max-w-[60ch] mb-12">
+        <div class="eyebrow mb-4">{eyebrow}</div>
+        <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] mb-6">{title}</h1>
+        {intro && <p class="text-lg text-ink-2 leading-[1.7]">{intro}</p>}
+      </div>
+
+      {classList.length > 0 ? (
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-20">
+          {classList.map((c, i) => <ClassCard classType={c} index={i} />)}
+        </div>
+      ) : (
+        <div class="text-center py-16 mb-12 bg-surface border-2 border-line rounded-md">
+          <p class="text-ink-3 text-lg">
+            Add classes in <span class="font-bold">Sanity → Classes page → Classes</span> to populate this section.
+          </p>
+        </div>
+      )}
+
+      <div class="max-w-[640px] mx-auto" id="enquire">
+        <ContactForm
+          subject="classes"
+          heading={formHeading}
+          intro={formIntro}
+          messageLabel="Which class are you interested in, and what's your level?"
+          messagePlaceholder="e.g. I'd love to do the beginner sewing class. I've never sewn before."
+        />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

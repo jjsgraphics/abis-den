@@ -1,0 +1,99 @@
+---
+const navLinks = [
+  { href: '/projects', label: 'Projects' },
+  { href: '/classes', label: 'Classes' },
+  { href: '/support', label: '1-to-1' },
+  { href: '/about', label: 'About' },
+];
+---
+
+<header
+  class="sticky top-0 z-50 py-5 transition-colors duration-200 border-b border-transparent"
+  style="background: rgba(250, 246, 240, 0.88); backdrop-filter: blur(10px);"
+  data-nav
+>
+  <div class="wrap flex items-center justify-between gap-8">
+    <a
+      href="/"
+      class="font-display text-[1.4rem] font-extrabold tracking-tight text-teal flex items-center gap-2 no-underline"
+      style="font-variation-settings: 'opsz' 24;"
+    >
+      <span
+        class="w-7 h-7 rounded-full bg-teal text-white flex items-center justify-center text-sm font-extrabold flex-shrink-0"
+        aria-hidden="true"
+      >
+        A
+      </span>
+      <span class="text-ink">Abi's Den</span>
+    </a>
+
+    <nav class="hidden md:flex items-center gap-8 text-[0.95rem] font-medium" aria-label="Main">
+      {
+        navLinks.map(({ href, label }) => (
+          <a href={href} class="text-ink-2 hover:text-teal transition-colors no-underline">
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <a href="/contact" class="btn btn--ghost hidden md:inline-flex">
+      Get in touch <span class="btn__arrow">→</span>
+    </a>
+
+    <button
+      class="md:hidden w-11 h-11 rounded-full bg-surface border-[1.5px] border-ink flex flex-col items-center justify-center gap-[5px]"
+      aria-label="Open menu"
+      data-burger
+      aria-expanded="false"
+    >
+      <span class="w-[18px] h-[2px] bg-ink rounded transition-transform"></span>
+      <span class="w-[18px] h-[2px] bg-ink rounded transition-opacity"></span>
+      <span class="w-[18px] h-[2px] bg-ink rounded transition-transform"></span>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div
+    class="md:hidden overflow-hidden transition-all duration-300 max-h-0"
+    data-mobile-menu
+  >
+    <nav class="wrap py-6 flex flex-col gap-4 text-lg font-medium border-t border-line mt-5" aria-label="Mobile">
+      {
+        navLinks.map(({ href, label }) => (
+          <a href={href} class="text-ink no-underline py-1">
+            {label}
+          </a>
+        ))
+      }
+      <a href="/contact" class="btn mt-4 self-start">Get in touch</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Stuck nav on scroll
+  const nav = document.querySelector('[data-nav]') as HTMLElement | null;
+  const onScroll = () => {
+    if (!nav) return;
+    if (window.scrollY > 20) nav.style.borderBottomColor = 'var(--line)';
+    else nav.style.borderBottomColor = 'transparent';
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Mobile menu toggle
+  const burger = document.querySelector('[data-burger]') as HTMLButtonElement | null;
+  const menu = document.querySelector('[data-mobile-menu]') as HTMLElement | null;
+  burger?.addEventListener('click', () => {
+    if (!menu || !burger) return;
+    const open = menu.style.maxHeight && menu.style.maxHeight !== '0px';
+    if (open) {
+      menu.style.maxHeight = '0px';
+      burger.setAttribute('aria-expanded', 'false');
+    } else {
+      menu.style.maxHeight = menu.scrollHeight + 'px';
+      burger.setAttribute('aria-expanded', 'true');
+    }
+  });
+</script>

@@ -1,0 +1,68 @@
+---
+import { toHTML, type PortableTextOptions } from '@portabletext/to-html';
+import type { PortableTextBlock } from '@portabletext/types';
+import { urlFor } from '../lib/sanity';
+
+interface Props {
+  value?: PortableTextBlock[];
+  class?: string;
+}
+
+const { value, class: className = '' } = Astro.props;
+
+const components: PortableTextOptions['components'] = {
+  types: {
+    image: ({ value }: any) => {
+      if (!value?.asset) return '';
+      const url = urlFor(value).width(1400).fit('max').auto('format').url();
+      const alt = value.alt ?? '';
+      return `<figure class="my-8"><img src="${url}" alt="${alt}" class="rounded-md w-full h-auto" loading="lazy" decoding="async" /></figure>`;
+    },
+  },
+  block: {
+    h2: ({ children }: any) =>
+      `<h2 class="font-display text-[clamp(1.6rem,3vw,2.25rem)] mt-12 mb-4">${children}</h2>`,
+    h3: ({ children }: any) =>
+      `<h3 class="font-display text-[clamp(1.3rem,2.2vw,1.6rem)] mt-8 mb-3">${children}</h3>`,
+    blockquote: ({ children }: any) =>
+      `<blockquote class="border-l-4 border-teal pl-6 italic text-ink-2 my-8 text-lg">${children}</blockquote>`,
+    normal: ({ children }: any) =>
+      `<p class="my-5 leading-[1.7]">${children}</p>`,
+  },
+  marks: {
+    link: ({ children, value }: any) => {
+      const href = value?.href ?? '#';
+      const isExternal = href.startsWith('http');
+      const rel = isExternal ? 'noopener noreferrer' : '';
+      const target = isExternal ? '_blank' : '';
+      return `<a href="${href}" rel="${rel}" target="${target}" class="text-teal-dark underline underline-offset-2 hover:text-pink-dark">${children}</a>`;
+    },
+    strong: ({ children }: any) => `<strong class="font-bold">${children}</strong>`,
+    em: ({ children }: any) => `<em class="italic">${children}</em>`,
+    code: ({ children }: any) =>
+      `<code class="bg-pink-light text-ink px-1.5 py-0.5 rounded text-[0.9em]">${children}</code>`,
+    script: ({ children }: any) =>
+      `<span class="font-script text-teal-dark text-[1.4em] font-bold">${children}</span>`,
+  },
+  list: {
+    bullet: ({ children }: any) =>
+      `<ul class="my-5 pl-6 list-disc marker:text-pink-dark">${children}</ul>`,
+    number: ({ children }: any) =>
+      `<ol class="my-5 pl-6 list-decimal marker:text-teal-dark">${children}</ol>`,
+  },
+  listItem: {
+    bullet: ({ children }: any) => `<li class="my-2 leading-relaxed">${children}</li>`,
+    number: ({ children }: any) => `<li class="my-2 leading-relaxed">${children}</li>`,
+  },
+};
+
+const html = value && value.length ? toHTML(value, { components }) : '';
+---
+
+{html ? (
+  <div class:list={['portable-text max-w-prose', className]} set:html={html} />
+) : (
+  <div class:list={['portable-text', className]}>
+    <p class="text-ink-3 italic">No content yet — add some in Sanity.</p>
+  </div>
+)}

@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import { getAllProjects } from '../../lib/queries';
+
+const projects = (await getAllProjects()) ?? [];
+---
+
+<BaseLayout
+  title="Free projects & tutorials"
+  description="Free sewing patterns and tutorials — beginner-friendly, mostly with printables, all assuming you're smart enough to handle the real explanation."
+>
+  <section class="section relative overflow-hidden">
+    <div class="blob" style="top: 8%; right: -100px; width: 300px; height: 300px; background: var(--teal-l);"></div>
+    <div class="blob" style="top: 30%; left: -60px; width: 180px; height: 180px; background: var(--pink-l);"></div>
+
+    <div class="wrap relative z-10">
+      <div class="max-w-[60ch] mb-12">
+        <div class="eyebrow mb-4">Free for everyone</div>
+        <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] mb-6">
+          Projects &amp; <span class="scribble text-[1.05em] -rotate-3">tutorials</span>
+        </h1>
+        <p class="text-lg text-ink-2 leading-[1.7]">
+          Beginner-friendly tutorials, free patterns, and machine guides. Most have a printable, all of them assume you're smart enough to handle the real explanation.
+        </p>
+      </div>
+
+      {projects.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+          {projects.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      ) : (
+        <div class="text-center py-20 bg-surface border-2 border-line rounded-md">
+          <p class="text-ink-3 text-lg max-w-md mx-auto">
+            No projects yet. Add some in <span class="font-bold">Sanity → Projects</span>{' '}
+            and they'll appear here.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

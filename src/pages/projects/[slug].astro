@@ -1,0 +1,155 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PortableText from '../../components/PortableText.astro';
+import ImageGallery from '../../components/ImageGallery.astro';
+import FileDownload from '../../components/FileDownload.astro';
+import { getProjectBySlug, getAllProjectSlugs } from '../../lib/queries';
+import { urlFor, isSanityConfigured } from '../../lib/sanity';
+
+export async function getStaticPaths() {
+  if (!isSanityConfigured) return [];
+  const slugs = (await getAllProjectSlugs()) ?? [];
+  return slugs.map(({ slug }) => ({ params: { slug } }));
+}
+
+export const prerender = true;
+
+const { slug } = Astro.params;
+const project = await getProjectBySlug(slug as string);
+
+if (!project) {
+  return Astro.redirect('/projects');
+}
+
+// Extract YouTube ID for embed
+function extractYouTubeId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([^&\n?#]+)/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+const ytId = project.youtubeUrl ? extractYouTubeId(project.youtubeUrl) : null;
+
+const formattedDate = project.publishedAt
+  ? new Date(project.publishedAt).toLocaleDateString('en-GB', {
+      year: 'numeric',
+      month: 'long',
+    })
+  : null;
+---
+
+<BaseLayout
+  title={project.seoTitle ?? project.title}
+  description={project.seoDescription ?? project.excerpt}
+>
+  <article>
+    {/* ============ HERO ============ */}
+    <section class="section pb-0 relative overflow-hidden">
+      <div class="wrap relative z-10">
+        <div class="max-w-[800px] mb-10">
+          <a
+            href="/projects"
+            class="inline-flex items-center gap-2 text-ink-2 hover:text-teal transition-colors no-underline mb-6 text-sm font-medium"
+          >
+            ← All projects
+          </a>
+          {project.category && <div class="eyebrow mb-4">{project.category}</div>}
+          <h1 class="text-[clamp(2.25rem,5.5vw,4rem)] mb-6">{project.title}</h1>
+          {project.excerpt && (
+            <p class="text-lg sm:text-xl text-ink-2 leading-[1.6] max-w-[60ch]">
+              {project.excerpt}
+            </p>
+          )}
+          <div class="flex gap-3 flex-wrap mt-6 text-sm text-ink-3">
+            {project.difficulty && (
+              <span class="px-3 py-1 bg-teal-light rounded-full font-bold text-teal-dark">
+                {project.difficulty}
+              </span>
+            )}
+            {formattedDate && <span class="self-center">Published {formattedDate}</span>}
+          </div>
+        </div>
+
+        {project.cardImage && (
+          <div
+            class="rounded-md overflow-hidden border-2 border-ink"
+            style="box-shadow: 8px 8px 0 var(--teal);"
+          >
+            <img
+              src={urlFor(project.cardImage).width(1600).height(900).fit('crop').auto('format').url()}
+              srcset={[
+                `${urlFor(project.cardImage).width(800).height(450).fit('crop').auto('format').url()} 800w`,
+                `${urlFor(project.cardImage).width(1600).height(900).fit('crop').auto('format').url()} 1600w`,
+              ].join(', ')}
+              sizes="100vw"
+              alt={project.cardImage.alt ?? project.title}
+              class="w-full h-auto"
+              loading="eager"
+            />
+          </div>
+        )}
+      </div>
+    </section>
+
+    {/* ============ BODY ============ */}
+    <section class="section">
+      <div class="wrap max-w-[760px]">
+        {ytId && (
+          <div
+            class="aspect-video w-full rounded-md overflow-hidden mb-10 border-2 border-ink"
+            style="box-shadow: 6px 6px 0 var(--pink-d);"
+          >
+            <iframe
+              src={`https://www.youtube.com/embed/${ytId}`}
+              title={project.title}
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+              class="w-full h-full"
+            ></iframe>
+          </div>
+        )}
+
+        <div class="text-lg text-ink leading-[1.7]">
+          <PortableText value={project.body} />
+        </div>
+
+        {project.gallery && project.gallery.length > 0 && (
+          <ImageGallery images={project.gallery} />
+        )}
+
+        {project.downloads && project.downloads.length > 0 && (
+          <FileDownload downloads={project.downloads} />
+        )}
+      </div>
+    </section>
+
+    {/* ============ NEXT STEPS ============ */}
+    <section class="section pt-0">
+      <div class="wrap max-w-[760px]">
+        <div
+          class="border-2 border-ink rounded-lg p-8 sm:p-12 text-center relative overflow-hidden"
+          style="background: var(--teal); color: white; box-shadow: 6px 6px 0 var(--ink);"
+        >
+          <h2 class="text-[clamp(1.5rem,3vw,2.25rem)] mb-3 text-white">Got stuck on this one?</h2>
+          <p class="text-white/85 mb-6 max-w-[40ch] mx-auto">
+            Book a 1-to-1 call and I'll walk you through it. No subscription, just one-off help.
+          </p>
+          <a
+            href="/support"
+            class="btn"
+            style="background: var(--cream); color: var(--ink); box-shadow: 3px 3px 0 var(--ink);"
+          >
+            Book a call <span class="btn__arrow">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

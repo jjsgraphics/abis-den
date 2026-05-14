@@ -1,0 +1,89 @@
+---
+import { urlFor } from '../lib/sanity';
+import type { Project } from '../lib/types';
+
+interface Props {
+  project: Project;
+  /** Index for visual variation (slight rotation on alternates). */
+  index?: number;
+}
+
+const { project, index = 0 } = Astro.props;
+const { title, slug, category, difficulty, excerpt, cardImage } = project;
+
+// Slight rotation variation on every other card
+const rotation = index % 3 === 1 ? '-rotate-[0.5deg]' : index % 3 === 2 ? 'rotate-[0.5deg]' : '';
+
+// Pick a fallback gradient if there's no image yet, varied by index
+const gradients = [
+  'linear-gradient(135deg, #C3E8EE 0%, #5BC0CC 100%)',
+  'linear-gradient(135deg, #FCE4EB 0%, #F5C9D5 100%)',
+  'linear-gradient(135deg, #FFF5D8 0%, #FFE5A0 100%)',
+  'linear-gradient(135deg, #5BC0CC 0%, #3FA3B0 100%)',
+  'linear-gradient(135deg, #F5C9D5 0%, #E89BB0 100%)',
+  'linear-gradient(135deg, #C3E8EE 0%, #F5C9D5 100%)',
+];
+const fallbackBg = gradients[index % gradients.length];
+---
+
+<a
+  href={`/projects/${slug}`}
+  class:list={[
+    'project-card group block bg-surface border-2 border-ink rounded-md overflow-hidden no-underline text-ink flex flex-col',
+    'transition-transform duration-200 ease-out',
+    'hover:-translate-x-[3px] hover:-translate-y-[3px]',
+    rotation,
+  ]}
+  style="box-shadow: 5px 5px 0 var(--teal);"
+>
+  <div
+    class="aspect-[4/3] relative border-b-2 border-ink"
+    style={cardImage ? '' : `background: ${fallbackBg};`}
+  >
+    {cardImage && (
+      <img
+        src={urlFor(cardImage).width(800).height(600).fit('crop').auto('format').url()}
+        srcset={[
+          `${urlFor(cardImage).width(400).height(300).fit('crop').auto('format').url()} 400w`,
+          `${urlFor(cardImage).width(800).height(600).fit('crop').auto('format').url()} 800w`,
+        ].join(', ')}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        alt={cardImage.alt ?? title}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover"
+        style={cardImage.lqip ? `background-image: url(${cardImage.lqip}); background-size: cover;` : ''}
+      />
+    )}
+    <span class="absolute top-4 left-4 font-script font-bold text-2xl text-white/85 leading-none">
+      {String(index + 1).padStart(2, '0')}
+    </span>
+    {difficulty && (
+      <span class="absolute top-4 right-4 bg-surface text-ink px-3 py-1 rounded-full text-[11px] font-bold border-[1.5px] border-ink">
+        {difficulty}
+      </span>
+    )}
+  </div>
+
+  <div class="p-6 flex-1 flex flex-col">
+    {category && (
+      <div class="text-[11px] uppercase tracking-[0.13em] text-teal-dark font-bold mb-2.5">
+        {category}
+      </div>
+    )}
+    <h3 class="text-[1.4rem] mb-2.5 leading-[1.15]" style="font-variation-settings: 'opsz' 24;">
+      {title}
+    </h3>
+    {excerpt && <p class="text-[0.95rem] text-ink-2 leading-[1.55] flex-1 m-0">{excerpt}</p>}
+    <div class="mt-5 pt-4 border-t-[1.5px] border-dashed border-line flex justify-between items-center text-[0.8rem] uppercase tracking-[0.08em] text-ink-3 font-bold">
+      <span>Read project</span>
+      <span class="text-pink-dark text-base group-hover:translate-x-1 transition-transform">→</span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .project-card:hover {
+    box-shadow: 7px 7px 0 var(--pink-d) !important;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { getContactPage, getSiteSettings } from '../lib/queries';
+
+const contact = await getContactPage();
+const settings = await getSiteSettings();
+const social = settings?.socialLinks ?? {};
+
+const eyebrow = contact?.eyebrow ?? 'Say hello';
+const title = contact?.title ?? 'Get in touch.';
+const intro =
+  contact?.intro ??
+  "Questions, collabs, or just a hello — drop me a line and I'll get back as soon as I can.";
+---
+
+<BaseLayout title={contact?.seoTitle ?? title} description={contact?.seoDescription}>
+  <section class="section relative overflow-hidden">
+    <div class="blob" style="top: 5%; left: -80px; width: 240px; height: 240px; background: var(--teal-l);"></div>
+    <div class="blob" style="bottom: 0; right: -60px; width: 180px; height: 180px; background: var(--pink-l);"></div>
+
+    <div class="wrap relative z-10 max-w-[720px]">
+      <div class="text-center mb-10">
+        <div class="eyebrow eyebrow--centered mb-4">{eyebrow}</div>
+        <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] mb-6">{title}</h1>
+        <p class="text-lg text-ink-2 leading-[1.7] max-w-[50ch] mx-auto">{intro}</p>
+      </div>
+
+      <ContactForm
+        subject="general"
+        messageLabel="How can I help?"
+        messagePlaceholder="Tell me a bit about what you're after."
+      />
+
+      {(social.youtube || social.instagram) && (
+        <div class="text-center mt-12 text-ink-2">
+          <p class="mb-4">Or find me on:</p>
+          <div class="flex flex-wrap justify-center gap-3">
+            {social.youtube && (
+              <a href={social.youtube} target="_blank" rel="noopener" class="btn btn--ghost">
+                YouTube →
+              </a>
+            )}
+            {social.instagram && (
+              <a href={social.instagram} target="_blank" rel="noopener" class="btn btn--ghost">
+                Instagram →
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

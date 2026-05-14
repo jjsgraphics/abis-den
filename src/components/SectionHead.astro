@@ -1,0 +1,25 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  viewAllHref?: string;
+  viewAllLabel?: string;
+}
+
+const { eyebrow, title, viewAllHref, viewAllLabel = 'View all' } = Astro.props;
+---
+
+<div class="flex flex-wrap justify-between items-end gap-6 mb-10">
+  <div>
+    {eyebrow && <div class="eyebrow mb-3">{eyebrow}</div>}
+    <h2 class="text-[clamp(2rem,4vw,3rem)] m-0">{title}</h2>
+  </div>
+  {viewAllHref && (
+    <a
+      href={viewAllHref}
+      class="text-ink no-underline border-b-[2px] border-pink-dark pb-0.5 font-bold hover:text-pink-dark transition-colors"
+    >
+      {viewAllLabel} →
+    </a>
+  )}
+</div>

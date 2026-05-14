@@ -1,0 +1,64 @@
+---
+import type { ClassType } from '../lib/types';
+
+interface Props {
+  classType: ClassType;
+  index?: number;
+}
+
+const { classType, index = 0 } = Astro.props;
+const { title, description, duration, format, level } = classType;
+const details = [duration, format, level].filter(Boolean) as string[];
+
+// Cycle through three icon background colours
+const iconBgs = ['var(--teal-l)', 'var(--pink-l)', 'var(--cream-l)'];
+const iconColors = ['var(--teal-d)', 'var(--pink-d)', 'var(--ink)'];
+const bg = iconBgs[index % iconBgs.length];
+const fg = iconColors[index % iconColors.length];
+---
+
+<article
+  class="bg-surface border-2 border-ink rounded-md p-7 flex flex-col transition-transform duration-200 ease-out hover:-translate-x-[3px] hover:-translate-y-[3px]"
+  style="box-shadow: 5px 5px 0 var(--teal);"
+>
+  <div
+    class="w-15 h-15 rounded-full border-2 border-ink flex items-center justify-center mb-5"
+    style={`background: ${bg}; color: ${fg}; width: 60px; height: 60px;`}
+  >
+    {/* Generic sewing-y icon — varies by index */}
+    {index % 3 === 0 ? (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h16" /><path d="M4 12h16" /><path d="M4 17h10" /><circle cx="18" cy="17" r="2" />
+      </svg>
+    ) : index % 3 === 1 ? (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9" /><path d="M12 3v18" /><path d="M3 12h18" />
+      </svg>
+    ) : (
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6L4 12l5 6" /><path d="M15 6l5 6-5 6" /><path d="M11 4l2 16" />
+      </svg>
+    )}
+  </div>
+
+  <h3 class="text-[1.45rem] leading-[1.15] mb-2.5" style="font-variation-settings: 'opsz' 24;">
+    {title}
+  </h3>
+  <p class="text-[0.95rem] text-ink-2 leading-[1.55] mb-6 flex-1 m-0">{description}</p>
+
+  {details.length > 0 && (
+    <div class="flex gap-4 flex-wrap text-[0.78rem] text-ink-3 uppercase tracking-[0.08em] font-bold pt-4 border-t-[1.5px] border-dashed border-line">
+      {details.map((d, i) => (
+        <span class={i > 0 ? 'before:content-["·"] before:mr-2 before:text-pink-dark' : ''}>
+          {d}
+        </span>
+      ))}
+    </div>
+  )}
+</article>
+
+<style>
+  article:hover {
+    box-shadow: 7px 7px 0 var(--pink-d) !important;
+  }
+</style>

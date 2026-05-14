@@ -1,0 +1,205 @@
+/* ============================================================
+   Fonts — Bricolage Grotesque + Hanken Grotesk + Caveat
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Hanken+Grotesk:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Design tokens — also exposed as CSS variables for places
+   where Tailwind doesn't reach (inline SVGs, dynamic bits).
+   ============================================================ */
+:root {
+  --bg:           #FAF6F0;
+  --surface:      #FFFFFF;
+  --surface-2:    #FCF1F4;
+
+  --teal:         #5BC0CC;
+  --teal-d:       #3FA3B0;
+  --teal-l:       #C3E8EE;
+  --teal-softest: #E8F5F7;
+
+  --pink:         #F5C9D5;
+  --pink-d:       #E89BB0;
+  --pink-l:       #FCE4EB;
+
+  --cream:        #FFE5A0;
+  --cream-l:      #FFF5D8;
+
+  --ink:          #1F1530;
+  --ink-2:        #5C4E70;
+  --ink-3:        #9889A3;
+
+  --line:         rgba(31, 21, 48, 0.10);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-weight: 400;
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+    font-weight: 700;
+    line-height: 1.02;
+    font-variation-settings: 'opsz' 96;
+  }
+  h1 { letter-spacing: -0.035em; }
+  h2 { letter-spacing: -0.03em; }
+  h3 { letter-spacing: -0.02em; }
+
+  /* Inputs that don't trigger the iOS auto-zoom */
+  input, textarea, select {
+    font-size: 16px;
+  }
+
+  /* Sane focus styles */
+  :focus-visible {
+    outline: 2px solid var(--teal-d);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ============================================================
+   Reusable component classes
+   ============================================================ */
+@layer components {
+  .wrap {
+    @apply max-w-wrap mx-auto px-5 sm:px-8 lg:px-12;
+  }
+
+  /* Eyebrow text — small caps with line */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.14em] text-teal;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 22px;
+    height: 1px;
+    background: currentColor;
+  }
+  .eyebrow--pink { @apply text-pink-dark; }
+  .eyebrow--cream { color: var(--cream); }
+  .eyebrow--centered::before { display: none; }
+
+  /* Handwritten emphasis */
+  .scribble {
+    @apply font-script font-bold not-italic text-teal;
+    font-style: normal;
+    line-height: 0.85;
+    display: inline-block;
+  }
+
+  /* Highlight pill — cream background */
+  .highlight {
+    background: var(--cream);
+    padding: 0.05em 0.35em;
+    border-radius: 10px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm no-underline transition-all;
+    background: var(--teal);
+    color: #FFFFFF;
+    box-shadow: var(--shadow-cta, 3px 3px 0 var(--ink));
+  }
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+    background: var(--teal-d);
+  }
+  .btn--ink {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .btn--ink:hover {
+    background: var(--teal);
+  }
+  .btn--pink {
+    background: var(--pink-d);
+    color: var(--surface);
+  }
+  .btn--pink:hover {
+    background: var(--ink);
+  }
+  .btn--ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1.5px solid var(--ink);
+    box-shadow: none;
+  }
+  .btn--ghost:hover {
+    background: var(--teal);
+    color: var(--surface);
+    border-color: var(--teal);
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .btn__arrow {
+    transition: transform 0.18s ease;
+  }
+  .btn:hover .btn__arrow {
+    transform: translateX(3px);
+  }
+
+  /* Section wrapper */
+  .section {
+    padding: clamp(3.5rem, 7vw, 6rem) 0;
+  }
+
+  /* Decorative blobs */
+  .blob {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+/* ============================================================
+   Hero overflow utility — lets the photo extend to viewport edge
+   ============================================================ */
+.bleed-right {
+  margin-right: calc(-1 * max(1.25rem, (100vw - 1240px) / 2));
+}
+@media (max-width: 920px) {
+  .bleed-right { margin-right: 0; }
+}
+
+/* ============================================================
+   Sanity Studio container — contain its CSS so it doesn't fight
+   the rest of the site
+   ============================================================ */
+#sanity-studio {
+  height: 100vh;
+  width: 100%;
+}
+
+/* Animations */
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

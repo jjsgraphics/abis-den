@@ -1,0 +1,80 @@
+---
+import { getSiteSettings } from '../lib/queries';
+
+const settings = await getSiteSettings();
+const social = settings?.socialLinks ?? {};
+
+const blurb =
+  settings?.footerBlurb ??
+  'Sewing made simple, not dumbed down. Tutorials, classes and 1-to-1 help for sewists of every level.';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-ink text-white/85 pt-12 sm:pt-16 pb-8">
+  <div class="wrap">
+    <div class="grid grid-cols-1 md:grid-cols-[2fr_1fr_1fr_1fr] gap-10 mb-10">
+      <!-- Brand -->
+      <div>
+        <h3
+          class="font-display text-2xl font-extrabold tracking-tight mb-3"
+          style="color: var(--cream); font-variation-settings: 'opsz' 24;"
+        >
+          Abi's Den
+        </h3>
+        <p class="text-white/60 text-[0.92rem] max-w-[32ch] leading-relaxed">
+          {blurb}
+        </p>
+      </div>
+
+      <!-- Make -->
+      <div>
+        <h4 class="text-[11px] uppercase tracking-[0.14em] font-bold text-pink-dark mb-4">Make</h4>
+        <ul class="grid gap-2.5 list-none p-0 m-0">
+          <li><a href="/projects" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">Free projects</a></li>
+          <li><a href="/classes" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">Classes</a></li>
+          <li><a href="/support" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">1-to-1 calls</a></li>
+        </ul>
+      </div>
+
+      <!-- About -->
+      <div>
+        <h4 class="text-[11px] uppercase tracking-[0.14em] font-bold text-pink-dark mb-4">About</h4>
+        <ul class="grid gap-2.5 list-none p-0 m-0">
+          <li><a href="/about" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">My story</a></li>
+          <li><a href="/contact" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">Contact</a></li>
+          {social.youtube && (
+            <li><a href={social.youtube} target="_blank" rel="noopener" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">YouTube</a></li>
+          )}
+        </ul>
+      </div>
+
+      <!-- Follow -->
+      <div>
+        <h4 class="text-[11px] uppercase tracking-[0.14em] font-bold text-pink-dark mb-4">Follow</h4>
+        <ul class="grid gap-2.5 list-none p-0 m-0">
+          {social.youtube && (
+            <li><a href={social.youtube} target="_blank" rel="noopener" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">YouTube</a></li>
+          )}
+          {social.instagram && (
+            <li><a href={social.instagram} target="_blank" rel="noopener" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">Instagram</a></li>
+          )}
+          {social.tiktok && (
+            <li><a href={social.tiktok} target="_blank" rel="noopener" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">TikTok</a></li>
+          )}
+          {social.wordpress && (
+            <li><a href={social.wordpress} target="_blank" rel="noopener" class="text-white/75 hover:text-cream transition-colors no-underline text-[0.95rem]">Blog</a></li>
+          )}
+          {!social.youtube && !social.instagram && !social.tiktok && (
+            <li class="text-white/40 text-[0.85rem]">Add social links in Sanity → Site settings</li>
+          )}
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/10 pt-6 flex flex-wrap justify-between gap-4 text-[0.82rem] text-white/40">
+      <span>© {year} Abi's Den · Made in Stockport</span>
+      <span>Built with Astro &amp; Sanity</span>
+    </div>
+  </div>
+</footer>

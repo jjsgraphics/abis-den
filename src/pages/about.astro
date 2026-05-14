@@ -1,0 +1,83 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PortableText from '../components/PortableText.astro';
+import { getAboutPage, getSiteSettings } from '../lib/queries';
+import { urlFor } from '../lib/sanity';
+
+const about = await getAboutPage();
+const settings = await getSiteSettings();
+const social = settings?.socialLinks ?? {};
+
+const eyebrow = about?.eyebrow ?? "Hi, I'm Abi";
+const title = about?.title ?? 'About';
+---
+
+<BaseLayout title={about?.seoTitle ?? title} description={about?.seoDescription}>
+  <section class="section relative overflow-hidden">
+    <div class="blob" style="top: 20%; right: -100px; width: 280px; height: 280px; background: var(--teal-l);"></div>
+    <div class="blob" style="bottom: -80px; left: -60px; width: 180px; height: 180px; background: var(--pink-l);"></div>
+
+    <div class="wrap relative z-10 grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16 items-start">
+      <div class="lg:sticky lg:top-28">
+        {about?.photo ? (
+          <div
+            class="aspect-[4/5] rounded-md border-2 border-ink overflow-hidden -rotate-[1.5deg]"
+            style="box-shadow: 8px 8px 0 var(--teal);"
+          >
+            <img
+              src={urlFor(about.photo).width(800).height(1000).fit('crop').auto('format').url()}
+              alt={about.photo.alt ?? 'Abi'}
+              class="w-full h-full object-cover"
+              loading="eager"
+            />
+          </div>
+        ) : (
+          <div
+            class="aspect-[4/5] rounded-md border-2 border-ink relative -rotate-[1.5deg] flex items-center justify-center"
+            style="background: linear-gradient(135deg, #C3E8EE 0%, #5BC0CC 100%); box-shadow: 8px 8px 0 var(--ink);"
+          >
+            <div class="absolute inset-3 border border-dashed border-white/50 rounded"></div>
+            <span class="font-script font-bold text-3xl text-white">Photo of Abi</span>
+          </div>
+        )}
+      </div>
+
+      <div>
+        <div class="eyebrow mb-6">{eyebrow}</div>
+        <h1 class="text-[clamp(2.5rem,6vw,4.5rem)] mb-10">{title}</h1>
+
+        <div class="text-lg text-ink-2 leading-[1.7]">
+          <PortableText value={about?.body} />
+        </div>
+
+        {(social.youtube || social.instagram || social.tiktok || social.wordpress) && (
+          <div class="mt-12 pt-8 border-t border-line">
+            <h2 class="text-xl mb-5">Find me elsewhere</h2>
+            <div class="flex flex-wrap gap-3">
+              {social.youtube && (
+                <a href={social.youtube} target="_blank" rel="noopener" class="btn btn--ghost">
+                  YouTube →
+                </a>
+              )}
+              {social.instagram && (
+                <a href={social.instagram} target="_blank" rel="noopener" class="btn btn--ghost">
+                  Instagram →
+                </a>
+              )}
+              {social.tiktok && (
+                <a href={social.tiktok} target="_blank" rel="noopener" class="btn btn--ghost">
+                  TikTok →
+                </a>
+              )}
+              {social.wordpress && (
+                <a href={social.wordpress} target="_blank" rel="noopener" class="btn btn--ghost">
+                  Blog →
+                </a>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

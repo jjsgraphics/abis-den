@@ -1,0 +1,39 @@
+---
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: 'teal' | 'ink' | 'pink' | 'ghost';
+  arrow?: boolean;
+  class?: string;
+  /** When false, the button is rendered but disabled. */
+  disabled?: boolean;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'teal',
+  arrow = false,
+  class: className = '',
+  disabled = false,
+} = Astro.props;
+
+const variantClass = {
+  teal: '',
+  ink: 'btn--ink',
+  pink: 'btn--pink',
+  ghost: 'btn--ghost',
+}[variant];
+
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+  href={href}
+  type={!href ? type : undefined}
+  class:list={['btn', variantClass, className]}
+  disabled={!href && disabled ? true : undefined}
+>
+  <slot />
+  {arrow && <span class="btn__arrow">→</span>}
+</Tag>

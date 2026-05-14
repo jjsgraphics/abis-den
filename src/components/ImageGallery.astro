@@ -1,0 +1,31 @@
+---
+import { urlFor } from '../lib/sanity';
+import type { SanityImage } from '../lib/types';
+
+interface Props {
+  images?: SanityImage[];
+}
+
+const { images = [] } = Astro.props;
+if (!images.length) return null;
+---
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-8">
+  {images.map((img) => (
+    <figure class="aspect-[4/3] overflow-hidden rounded-md bg-pink-light border border-line">
+      <img
+        src={urlFor(img).width(800).height(600).fit('crop').auto('format').url()}
+        srcset={[
+          `${urlFor(img).width(400).height(300).fit('crop').auto('format').url()} 400w`,
+          `${urlFor(img).width(800).height(600).fit('crop').auto('format').url()} 800w`,
+        ].join(', ')}
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+        alt={img.alt ?? ''}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-full object-cover transition-transform duration-300 hover:scale-105"
+        style={img.lqip ? `background-image: url(${img.lqip}); background-size: cover;` : ''}
+      />
+    </figure>
+  ))}
+</div>

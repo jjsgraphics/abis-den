@@ -1,0 +1,141 @@
+---
+interface Props {
+  subject?: string;
+  /** Heading shown above the form. */
+  heading?: string;
+  /** Helper paragraph shown above the form. */
+  intro?: string;
+  /** What to call the message field. Defaults to "Message". */
+  messageLabel?: string;
+  /** Pre-filled placeholder for the message field. */
+  messagePlaceholder?: string;
+  /** Whether to show the optional "project description" field (used on 1-to-1 page). */
+  showProjectField?: boolean;
+}
+
+const {
+  subject = 'general',
+  heading,
+  intro,
+  messageLabel = 'Message',
+  messagePlaceholder = 'How can I help?',
+  showProjectField = false,
+} = Astro.props;
+---
+
+<div class="bg-surface border-2 border-ink rounded-md p-6 sm:p-9" style="box-shadow: 6px 6px 0 var(--teal);">
+  {heading && (
+    <h3 class="text-[clamp(1.5rem,2.5vw,2rem)] mb-3" style="font-variation-settings: 'opsz' 96;">
+      {heading}
+    </h3>
+  )}
+  {intro && <p class="text-ink-2 mb-6 leading-relaxed">{intro}</p>}
+
+  <form
+    method="POST"
+    action="/api/contact"
+    class="grid gap-5"
+    data-contact-form
+  >
+    <input type="hidden" name="subject" value={subject} />
+    {/* Honeypot — bots fill this, real people leave it blank */}
+    <input
+      type="text"
+      name="_honey"
+      tabindex="-1"
+      autocomplete="off"
+      class="absolute left-[-9999px]"
+      aria-hidden="true"
+    />
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+      <label class="block">
+        <span class="block text-sm font-bold mb-2">Name</span>
+        <input
+          type="text"
+          name="name"
+          required
+          autocomplete="name"
+          class="w-full px-4 py-3 rounded-md bg-bg border-[1.5px] border-line focus:border-teal focus:outline-none transition-colors text-base"
+        />
+      </label>
+      <label class="block">
+        <span class="block text-sm font-bold mb-2">Email</span>
+        <input
+          type="email"
+          name="email"
+          required
+          autocomplete="email"
+          class="w-full px-4 py-3 rounded-md bg-bg border-[1.5px] border-line focus:border-teal focus:outline-none transition-colors text-base"
+        />
+      </label>
+    </div>
+
+    {showProjectField && (
+      <label class="block">
+        <span class="block text-sm font-bold mb-2">Project / what you're stuck on</span>
+        <input
+          type="text"
+          name="project"
+          placeholder="e.g. fitting issue on a stretch top, or a dodgy tension dial"
+          class="w-full px-4 py-3 rounded-md bg-bg border-[1.5px] border-line focus:border-teal focus:outline-none transition-colors text-base"
+        />
+      </label>
+    )}
+
+    <label class="block">
+      <span class="block text-sm font-bold mb-2">{messageLabel}</span>
+      <textarea
+        name="message"
+        rows="5"
+        required
+        placeholder={messagePlaceholder}
+        class="w-full px-4 py-3 rounded-md bg-bg border-[1.5px] border-line focus:border-teal focus:outline-none transition-colors text-base resize-y"
+      ></textarea>
+    </label>
+
+    <div class="flex items-center gap-4 flex-wrap">
+      <button type="submit" class="btn">
+        Send message <span class="btn__arrow">→</span>
+      </button>
+      <p class="text-sm text-ink-3 m-0" data-form-status></p>
+    </div>
+  </form>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-form-status]');
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !status) return;
+
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button) button.disabled = true;
+    status.textContent = 'Sending…';
+    status.style.color = 'var(--ink-3)';
+
+    try {
+      const res = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        status.textContent = "Got it — I'll be in touch soon.";
+        status.style.color = 'var(--teal-d)';
+        form.reset();
+      } else {
+        status.textContent = data.error ?? 'Something went wrong. Please try again.';
+        status.style.color = 'var(--pink-d)';
+      }
+    } catch {
+      status.textContent = 'Network error. Please try again.';
+      status.style.color = 'var(--pink-d)';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  });
+</script>
