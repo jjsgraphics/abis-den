@@ -1,181 +1,256 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroCarousel from '../components/HeroCarousel.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import SectionHead from '../components/SectionHead.astro';
-import Marquee from '../components/Marquee.astro';
-import { getHomePage, getSiteSettings, getAllProjects } from '../lib/queries';
-import type { Project } from '../lib/types';
+import EnquiryForm from '../components/EnquiryForm.astro';
+import { EMAIL, YOUTUBE_URL } from '../site';
+import '../styles.css';
 
-const home = await getHomePage();
-const settings = await getSiteSettings();
-
-// Featured projects: prefer hand-picked from Sanity, fall back to latest
-let featured: Project[] = home?.featuredProjects ?? [];
-if (featured.length === 0) {
-  const all = (await getAllProjects()) ?? [];
-  featured = all.slice(0, 6);
-}
-
-// Fallback content when Sanity hasn't been set up yet
-const heroEyebrow = home?.heroEyebrow ?? 'Sewing · Sergers · Free tutorials';
-const heroTitlePrefix = home?.heroTitlePrefix ?? "Sewing's";
-const heroTitleScript = home?.heroTitleScript ?? 'not scary.';
-const heroTitleSuffix = home?.heroTitleSuffix ?? 'Promise.';
-const heroSubtitle =
-  home?.heroSubtitle ??
-  "A small corner of the internet for sewists who want to actually understand their machine. Beginner-friendly tutorials, free patterns, and one-to-one help when YouTube comments aren't quite enough.";
-const primaryCtaLabel = home?.primaryCtaLabel ?? 'Browse free projects';
-const primaryCtaUrl = home?.primaryCtaUrl ?? '/projects';
-const secondaryCtaLabel = home?.secondaryCtaLabel ?? 'See classes';
-const secondaryCtaUrl = home?.secondaryCtaUrl ?? '/classes';
-const featuredHeading = home?.featuredProjectsHeading ?? 'Projects & tutorials';
-
-const aboutQuote =
-  home?.aboutQuote ??
-  "It's not always about the tension. Sometimes it's the needle, sometimes it's the fabric, sometimes you just need someone to walk through it with you.";
-const aboutTeaser =
-  home?.aboutTeaser ??
-  'I\'ve been sewing since before YouTube existed and teaching online since long before "creator" was a job title. The Den\'s become the place sewists come when other tutorials wave their hands at the tricky bits.';
-
-const seoTitle = home?.seoTitle;
-const seoDescription = home?.seoDescription;
+const heroPhotos = [
+  { src: '/photos/abi-in-the-den.webp', alt: 'Abi smiling at her Janome sewing machine in the den, with a red dress on a mannequin behind her', w: 1151, h: 1151 },
+  { src: '/photos/sewing-class.webp', alt: 'A row of sewing machines set up for a class, with fabric and patterns on the tables', w: 1400, h: 1050 },
+  { src: '/photos/overlocker.webp', alt: 'A Singer overlocker threaded with four colours on a cutting mat', w: 1400, h: 1050 },
+  { src: '/photos/janome.webp', alt: 'A white Janome 2032 sewing machine on a spotted tablecloth', w: 1400, h: 1050 },
+];
+const year = new Date().getFullYear();
 ---
 
-<BaseLayout title={seoTitle} description={seoDescription}>
-  {/* ============ HERO ============ */}
-  <section class="relative overflow-hidden pb-16 sm:pb-24">
-    <div class="blob" style="top: 8%; right: -100px; width: 320px; height: 320px; background: var(--teal-l);"></div>
-    <div class="blob" style="bottom: -80px; left: -60px; width: 220px; height: 220px; background: var(--pink-l);"></div>
-
-    <div class="wrap pt-8 sm:pt-12 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center relative z-10">
-      <div>
-        <div class="eyebrow mb-6">{heroEyebrow}</div>
-        <h1 class="text-[clamp(2.6rem,6.5vw,5rem)] leading-[0.96] mb-7">
-          {heroTitlePrefix}{' '}
-          <span class="scribble text-[1.05em] -rotate-3 mx-1">{heroTitleScript}</span>
-          <br />
-          {heroTitleSuffix}
-        </h1>
-        <p class="text-[clamp(1rem,1.3vw,1.15rem)] text-ink-2 max-w-[46ch] mb-9 leading-relaxed">
-          {heroSubtitle}
-        </p>
-        <div class="flex gap-3 flex-wrap">
-          <a href={primaryCtaUrl} class="btn">
-            {primaryCtaLabel} <span class="btn__arrow">→</span>
-          </a>
-          <a href={secondaryCtaUrl} class="btn btn--ghost">
-            {secondaryCtaLabel}
-          </a>
-        </div>
-      </div>
-
-      <div class="relative bleed-right">
-        <HeroCarousel images={home?.heroImages ?? []} />
-      </div>
-    </div>
-  </section>
-
-  {/* ============ FEATURED PROJECTS ============ */}
-  <section class="section relative" id="projects">
-    <div class="wrap">
-      <SectionHead
-        eyebrow="Free for everyone"
-        title={featuredHeading}
-        viewAllHref="/projects"
-        viewAllLabel="View all"
-      />
-
-      {featured.length > 0 ? (
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-          {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
-        </div>
-      ) : (
-        <div class="text-center py-12 text-ink-3">
-          <p class="text-lg">
-            No projects yet. Add some in <span class="font-bold">Sanity → Projects</span>
-            and they'll appear here automatically.
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abi's Den: one-to-one sewing machine help and machine servicing</title>
+    <meta name="description" content="Abi is a technical machinist who shows you how to use your sewing machine properly on YouTube. Book a one-to-one video call from £60/hr, or send your machine in for a service from £75." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+    <meta property="og:title" content="Welcome to Abi's site" />
+    <meta property="og:description" content="One-to-one sewing machine help over video call, and machine servicing by post." />
+    <meta property="og:image" content="https://abisden.co.uk/photos/abi-in-the-den.webp" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <!-- Hero: the workshop card beside the den -->
+    <header class="hero">
+      <div class="hero-card">
+        <div class="stripe" aria-hidden="true">{Array.from({ length: 40 }, () => <span></span>)}</div>
+        <div class="hero-body">
+          <p class="wordmark" data-reveal>Abi's Den</p>
+          <h1 data-reveal>Welcome to Abi's site</h1>
+          <p class="hero-lead" data-reveal>
+            I'm a technical machinist who shows you how to use your machine properly on <a href={YOUTUBE_URL} target="_blank" rel="noopener">YouTube</a>.
           </p>
-        </div>
-      )}
-    </div>
-  </section>
-
-  {/* ============ ABOUT TEASER ============ */}
-  <section class="section relative overflow-hidden" style="background: var(--teal); color: var(--surface);">
-    <div class="blob" style="top: -100px; right: 8%; width: 240px; height: 240px; background: var(--teal-d); opacity: 0.4;"></div>
-    <div class="blob" style="bottom: -60px; left: -40px; width: 180px; height: 180px; background: var(--pink-d); opacity: 0.35;"></div>
-
-    <div class="wrap grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16 items-center relative z-10">
-      <div
-        class="aspect-[4/5] max-w-[360px] w-full mx-auto rounded-md border-[2.5px] border-ink relative -rotate-1"
-        style="background: linear-gradient(135deg, #FFE5A0 0%, #F5C9D5 100%); box-shadow: 8px 8px 0 var(--ink);"
-      >
-        <div class="absolute inset-3 border border-dashed border-ink/45 rounded-md"></div>
-        <div class="absolute inset-0 flex items-center justify-center">
-          <span class="font-script font-bold text-2xl text-ink/60">Photo of Abi</span>
+          <a class="button" href="#call" data-reveal>Book a one-to-one call</a>
+          <nav class="hero-links" aria-label="On this page" data-reveal>
+            <a href="#repair">Book a machine repair</a>
+            <a href={YOUTUBE_URL} target="_blank" rel="noopener">Watch on YouTube</a>
+            <a href={`mailto:${EMAIL}`}>Email Abi</a>
+          </nav>
         </div>
       </div>
-      <div>
-        <div class="eyebrow eyebrow--cream mb-6" style="color: var(--cream);">Hi, I'm Abi</div>
-        <div class="font-script font-bold text-[5rem] leading-[0.5] mb-2" style="color: var(--cream);">"</div>
-        <p class="font-display font-semibold text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.2] mb-6 -tracking-[0.02em]" style="font-variation-settings: 'opsz' 96;">
-          {aboutQuote}
-        </p>
-        <p class="text-white/80 leading-relaxed max-w-[56ch] mb-8">
-          {aboutTeaser}
-        </p>
-        <a
-          href="/about"
-          class="btn"
-          style="background: var(--cream); color: var(--ink); box-shadow: 3px 3px 0 var(--ink);"
-        >
-          Read my story <span class="btn__arrow">→</span>
-        </a>
+      <figure class="hero-photos" data-crossfade>
+        {heroPhotos.map((p, i) => (
+          <img src={p.src} alt={p.alt} width={p.w} height={p.h} class={i === 0 ? 'is-on' : ''} loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+        ))}
+      </figure>
+    </header>
+
+    <main>
+      <!-- One-to-one call: the ticket, then the coupon -->
+      <section class="call" id="call" aria-labelledby="call-title">
+        <article class="ticket">
+          <div class="ticket-main">
+            <h2 id="call-title" data-reveal>Book a one to one call</h2>
+            <p class="ticket-lead" data-reveal>
+              I'll teach you how to use your machine properly or answer any questions you have in a one to one video call.
+            </p>
+            <ul class="ticket-terms" data-reveal>
+              <li>Sewing techniques, help with a project, or guidance with your machine.</li>
+              <li>Payment is due upfront when booking.</li>
+              <li>Enhanced DBS checked. I've taught sewing online to students aged 12 and over. References on request.</li>
+              <li>For under-18s, a parent or guardian should arrange and be involved in the sessions.</li>
+            </ul>
+          </div>
+          <div class="ticket-stub">
+            <p class="stub-price">£60</p>
+            <p class="stub-unit">an hour to start</p>
+            <a class="stub-action" href="#call-form">Ask for a call</a>
+          </div>
+        </article>
+
+        <div class="coupon" id="call-form">
+          <div class="coupon-side">
+            <h3 data-reveal>Ask for a call</h3>
+            <p data-reveal>Tell me what you'd like to work on and when suits you. I'll reply by email to fix a time and send payment details.</p>
+            <p class="estimate" data-reveal>
+              <strong data-estimate-price>£60</strong>
+              <span data-estimate-length>for 1 hour</span>
+            </p>
+          </div>
+          <div class="coupon-form">
+            <EnquiryForm type="call" submitLabel="Send my call request" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Repair: prices set like a workshop price list -->
+      <section class="repair" id="repair" aria-labelledby="repair-title">
+        <div class="repair-head">
+          <h2 id="repair-title" data-reveal>Book your machine in for repair</h2>
+          <p data-reveal>Send me your sewing machine for a service. Payment is due upfront.</p>
+          <img src="/photos/janome.webp" alt="A Janome 2032 sewing machine ready for its service" width="1400" height="1050" loading="lazy" data-reveal />
+        </div>
+        <div class="price-list">
+          <div class="price-group" data-reveal>
+            <h3>The service</h3>
+            <dl>
+              <div><dt>Sewing machine service</dt><dd class="price">from £75</dd><dd class="note">A full service of your machine, paid upfront.</dd></div>
+              <div><dt>Parts</dt><dd class="price">extra</dd><dd class="note">Charged on top, only for what your machine needs.</dd></div>
+              <div><dt>Further repair work</dt><dd class="price">quoted first</dd><dd class="note">If more is needed, I'll tell you the extra cost before going ahead.</dd></div>
+            </dl>
+          </div>
+          <div class="price-group" data-reveal>
+            <h3>Sending it to me</h3>
+            <dl>
+              <div><dt>Postage</dt><dd class="price">paid by you</dd><dd class="note">You pay the postage to send your machine to me.</dd></div>
+              <div><dt>Donated machines</dt><dd class="price">welcome</dd><dd class="note">Please get in touch before sending one so we can arrange the details.</dd></div>
+              <div><dt>Electrical testing</dt><dd class="price">not included</dd><dd class="note">I'm not an electrical engineer, so I can't test or certify a machine's electrical safety.</dd></div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <!-- Repair form: a job card laid on the bench -->
+      <section class="bench" id="repair-form" aria-labelledby="bench-title">
+        <img class="bench-photo" src="/photos/machine-stripped-down.webp" alt="A sewing machine with its covers off on Abi's workbench, mid-service" width="2200" height="1650" loading="lazy" />
+        <div class="job-card">
+          <div class="stripe" aria-hidden="true">{Array.from({ length: 24 }, () => <span></span>)}</div>
+          <h2 id="bench-title" data-reveal>Book your machine in</h2>
+          <p data-reveal>Tell me about your machine and I'll reply with how to send it and what happens next.</p>
+          <EnquiryForm type="repair" submitLabel="Send my repair request" />
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer: the back of the card -->
+    <footer class="footer">
+      <div class="postcard">
+        <div class="scallops" aria-hidden="true">{Array.from({ length: 12 }, () => <span></span>)}</div>
+        <div class="postcard-message" data-reveal>
+          <h2>Thanks for stopping by</h2>
+          <p>Got a question that doesn't fit either form? Email me and I'll get back to you.</p>
+        </div>
+        <div class="postcard-address" data-reveal>
+          <img class="stamp" src="/photos/overlocker-threading.webp" alt="Close-up of an overlocker being threaded" width="714" height="716" loading="lazy" />
+          <ul>
+            <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+            <li><a href={YOUTUBE_URL} target="_blank" rel="noopener">Abi's Den on YouTube</a></li>
+            <li><a href="#call">Book a one-to-one call</a></li>
+            <li><a href="#repair">Book a machine repair</a></li>
+          </ul>
+        </div>
+        <p class="imprint">© {year} Abi's Den</p>
       </div>
-    </div>
-  </section>
+    </footer>
 
-  {/* ============ MARQUEE ============ */}
-  <Marquee items={settings?.marqueeItems} />
+    <script>
+      // Hero photos: slow crossfade, paused when hidden or under reduced motion.
+      const frame = document.querySelector<HTMLElement>('[data-crossfade]');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (frame && !reduce) {
+        const imgs = [...frame.querySelectorAll('img')];
+        let i = 0;
+        setInterval(() => {
+          if (document.hidden) return;
+          imgs[i].classList.remove('is-on');
+          i = (i + 1) % imgs.length;
+          imgs[i].loading = 'eager';
+          imgs[i].classList.add('is-on');
+        }, 5600);
+      }
 
-  {/* ============ NEWSLETTER ============ */}
-  <section class="py-16 sm:py-24 text-center relative overflow-hidden">
-    <div class="blob" style="bottom: -80px; right: 5%; width: 200px; height: 200px; background: var(--pink-l);"></div>
-    <div class="blob" style="top: 8%; left: 5%; width: 140px; height: 140px; background: var(--teal-l);"></div>
+      // Entrances: each part rises in as its section arrives.
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (!e.isIntersecting) continue;
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' }
+      );
+      document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+        const sibs = [...(el.parentElement?.querySelectorAll(':scope > [data-reveal]') ?? [])];
+        el.style.setProperty('--delay', `${Math.max(0, sibs.indexOf(el)) * 80}ms`);
+        io.observe(el);
+      });
 
-    <div class="wrap relative z-10 max-w-[640px] mx-auto">
-      <div class="eyebrow eyebrow--centered mb-4">Stay in the loop</div>
-      <h2 class="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] mb-5">
-        Fresh tutorials,
-        <span class="scribble text-[1.05em] -rotate-3">straight to your inbox.</span>
-      </h2>
-      <p class="text-ink-2 text-lg mb-8 leading-relaxed">
-        A short, friendly email when something new goes up. No spam, no fluff, unsubscribe whenever.
-      </p>
-      <form
-        method="POST"
-        action="/api/contact"
-        class="flex gap-2 max-w-[460px] mx-auto bg-surface border-2 border-ink rounded-full pl-5 pr-1.5 py-1.5"
-        style="box-shadow: 5px 5px 0 var(--teal);"
-      >
-        <input type="hidden" name="subject" value="newsletter" />
-        <input type="hidden" name="message" value="Newsletter signup" />
-        <input
-          type="email"
-          name="email"
-          placeholder="your@email.com"
-          required
-          autocomplete="email"
-          class="flex-1 min-w-0 border-0 bg-transparent text-ink text-base outline-none"
-        />
-        <button
-          type="submit"
-          class="bg-ink text-surface px-5 py-2.5 rounded-full font-bold text-sm transition-colors hover:bg-teal"
-        >
-          Subscribe
-        </button>
-      </form>
-    </div>
-  </section>
-</BaseLayout>
+      // Live price on the call coupon.
+      const lengthSel = document.querySelector<HTMLSelectElement>('[data-length]');
+      const estLength = document.querySelector('[data-estimate-length]');
+      const estPrice = document.querySelector('[data-estimate-price]');
+      lengthSel?.addEventListener('change', () => {
+        const opt = lengthSel.selectedOptions[0];
+        const price = opt.dataset.price;
+        if (estLength) estLength.textContent = price ? `for ${opt.textContent}` : 'an hour to start';
+        if (estPrice) estPrice.textContent = price ? `£${price}` : '£60/hr';
+      });
+
+      // Under-18: ask for the parent or guardian.
+      const under18 = document.querySelector<HTMLInputElement>('[data-under18]');
+      const guardian = document.querySelector<HTMLElement>('[data-guardian]');
+      under18?.addEventListener('change', () => {
+        if (!guardian) return;
+        guardian.hidden = !under18.checked;
+        guardian.querySelector('input')!.required = under18.checked;
+      });
+
+      // Donation: change the details prompt.
+      const request = document.querySelector<HTMLSelectElement>('[data-request]');
+      const msgLabel = document.querySelector('[data-message-label]');
+      request?.addEventListener('change', () => {
+        if (msgLabel)
+          msgLabel.textContent =
+            request.value === 'Donating a machine' ? 'Tell me a little about the machine' : "What's it doing, or not doing?";
+      });
+
+      // Send the forms without leaving the page.
+      document.querySelectorAll<HTMLFormElement>('[data-enquiry]').forEach((form) => {
+        const status = form.querySelector<HTMLElement>('.status')!;
+        const button = form.querySelector<HTMLButtonElement>('.submit')!;
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          status.classList.remove('is-error');
+          if (!form.checkValidity()) {
+            const first = form.querySelector<HTMLElement>(':invalid');
+            status.textContent = 'Please fill in the highlighted fields.';
+            status.classList.add('is-error');
+            form.classList.add('was-checked');
+            first?.focus();
+            return;
+          }
+          button.disabled = true;
+          const label = button.textContent;
+          button.textContent = 'Sending…';
+          status.textContent = '';
+          try {
+            const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+            const out = await res.json().catch(() => ({ ok: false }));
+            if (!out.ok) throw new Error(out.error || 'Sorry, that did not send.');
+            form.reset();
+            form.classList.remove('was-checked');
+            if (guardian) guardian.hidden = true;
+            lengthSel?.dispatchEvent(new Event('change'));
+            status.textContent = "Thank you, that's sent. I'll reply by email soon.";
+          } catch (err) {
+            status.textContent = (err as Error).message;
+            status.classList.add('is-error');
+          } finally {
+            button.disabled = false;
+            button.textContent = label;
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+---
+interface Props {
+  type: 'call' | 'repair';
+  submitLabel: string;
+}
+const { type, submitLabel } = Astro.props;
+const id = (name: string) => `${type}-${name}`;
+---
+
+<form class="enquiry" data-enquiry method="post" action="/api/enquiry" novalidate>
+  <input type="hidden" name="type" value={type} />
+  <div class="honey" aria-hidden="true">
+    <label for={id('honey')}>Leave this empty</label>
+    <input id={id('honey')} name="_honey" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div class="pair">
+    <p class="field">
+      <label for={id('name')}>Your name</label>
+      <input id={id('name')} name="name" autocomplete="name" required />
+    </p>
+    <p class="field">
+      <label for={id('email')}>Email</label>
+      <input id={id('email')} name="email" type="email" autocomplete="email" required />
+    </p>
+  </div>
+
+  {type === 'call' && (
+    <>
+      <div class="pair">
+        <p class="field">
+          <label for={id('phone')}>Phone <span>(optional)</span></label>
+          <input id={id('phone')} name="phone" type="tel" autocomplete="tel" />
+        </p>
+        <p class="field">
+          <label for={id('length')}>How long do you need?</label>
+          <select id={id('length')} name="length" data-length>
+            <option value="1 hour" data-price="60">1 hour</option>
+            <option value="1.5 hours" data-price="90">1½ hours</option>
+            <option value="2 hours" data-price="120">2 hours</option>
+            <option value="Not sure yet" data-price="">Not sure yet</option>
+          </select>
+        </p>
+      </div>
+      <div class="pair">
+        <p class="field">
+          <label for={id('machine')}>Your machine <span>(optional)</span></label>
+          <input id={id('machine')} name="machine" placeholder="e.g. Janome 2032" />
+        </p>
+        <p class="field">
+          <label for={id('times')}>Days and times that suit you</label>
+          <input id={id('times')} name="times" placeholder="e.g. weekday evenings" />
+        </p>
+      </div>
+      <p class="field">
+        <label for={id('message')}>What would you like help with?</label>
+        <textarea id={id('message')} name="message" rows="4" required></textarea>
+      </p>
+      <p class="check">
+        <input id={id('under18')} name="under18" type="checkbox" value="Yes" data-under18 />
+        <label for={id('under18')}>The student is under 18</label>
+      </p>
+      <p class="field" data-guardian hidden>
+        <label for={id('guardian')}>Parent or guardian's name</label>
+        <input id={id('guardian')} name="guardian" autocomplete="off" />
+      </p>
+    </>
+  )}
+
+  {type === 'repair' && (
+    <>
+      <div class="pair">
+        <p class="field">
+          <label for={id('phone')}>Phone <span>(optional)</span></label>
+          <input id={id('phone')} name="phone" type="tel" autocomplete="tel" />
+        </p>
+        <p class="field">
+          <label for={id('request')}>What do you need?</label>
+          <select id={id('request')} name="request" data-request>
+            <option>A service</option>
+            <option>A repair</option>
+            <option value="Donating a machine">I'd like to donate a machine</option>
+          </select>
+        </p>
+      </div>
+      <p class="field">
+        <label for={id('machine')}>Machine make and model</label>
+        <input id={id('machine')} name="machine" placeholder="e.g. Singer 14SH654 overlocker" required />
+      </p>
+      <p class="field">
+        <label for={id('message')} data-message-label>What's it doing, or not doing?</label>
+        <textarea id={id('message')} name="message" rows="4" required></textarea>
+      </p>
+    </>
+  )}
+
+  <button type="submit" class="submit">{submitLabel}</button>
+  <p class="status" role="status" aria-live="polite"></p>
+</form>

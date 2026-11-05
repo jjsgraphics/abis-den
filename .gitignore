@@ -31,3 +31,6 @@ pnpm-debug.log*
 # Sanity
 /dist
 .sanity/
+
+# design tooling output
+.taste-skill/

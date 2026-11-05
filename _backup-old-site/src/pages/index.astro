@@ -1,0 +1,181 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroCarousel from '../components/HeroCarousel.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Marquee from '../components/Marquee.astro';
+import { getHomePage, getSiteSettings, getAllProjects } from '../lib/queries';
+import type { Project } from '../lib/types';
+
+const home = await getHomePage();
+const settings = await getSiteSettings();
+
+// Featured projects: prefer hand-picked from Sanity, fall back to latest
+let featured: Project[] = home?.featuredProjects ?? [];
+if (featured.length === 0) {
+  const all = (await getAllProjects()) ?? [];
+  featured = all.slice(0, 6);
+}
+
+// Fallback content when Sanity hasn't been set up yet
+const heroEyebrow = home?.heroEyebrow ?? 'Sewing · Sergers · Free tutorials';
+const heroTitlePrefix = home?.heroTitlePrefix ?? "Sewing's";
+const heroTitleScript = home?.heroTitleScript ?? 'not scary.';
+const heroTitleSuffix = home?.heroTitleSuffix ?? 'Promise.';
+const heroSubtitle =
+  home?.heroSubtitle ??
+  "A small corner of the internet for sewists who want to actually understand their machine. Beginner-friendly tutorials, free patterns, and one-to-one help when YouTube comments aren't quite enough.";
+const primaryCtaLabel = home?.primaryCtaLabel ?? 'Browse free projects';
+const primaryCtaUrl = home?.primaryCtaUrl ?? '/projects';
+const secondaryCtaLabel = home?.secondaryCtaLabel ?? 'See classes';
+const secondaryCtaUrl = home?.secondaryCtaUrl ?? '/classes';
+const featuredHeading = home?.featuredProjectsHeading ?? 'Projects & tutorials';
+
+const aboutQuote =
+  home?.aboutQuote ??
+  "It's not always about the tension. Sometimes it's the needle, sometimes it's the fabric, sometimes you just need someone to walk through it with you.";
+const aboutTeaser =
+  home?.aboutTeaser ??
+  'I\'ve been sewing since before YouTube existed and teaching online since long before "creator" was a job title. The Den\'s become the place sewists come when other tutorials wave their hands at the tricky bits.';
+
+const seoTitle = home?.seoTitle;
+const seoDescription = home?.seoDescription;
+---
+
+<BaseLayout title={seoTitle} description={seoDescription}>
+  {/* ============ HERO ============ */}
+  <section class="relative overflow-hidden pb-16 sm:pb-24">
+    <div class="blob" style="top: 8%; right: -100px; width: 320px; height: 320px; background: var(--teal-l);"></div>
+    <div class="blob" style="bottom: -80px; left: -60px; width: 220px; height: 220px; background: var(--pink-l);"></div>
+
+    <div class="wrap pt-8 sm:pt-12 grid grid-cols-1 lg:grid-cols-[1.05fr_0.95fr] gap-10 lg:gap-16 items-center relative z-10">
+      <div>
+        <div class="eyebrow mb-6">{heroEyebrow}</div>
+        <h1 class="text-[clamp(2.6rem,6.5vw,5rem)] leading-[0.96] mb-7">
+          {heroTitlePrefix}{' '}
+          <span class="scribble text-[1.05em] -rotate-3 mx-1">{heroTitleScript}</span>
+          <br />
+          {heroTitleSuffix}
+        </h1>
+        <p class="text-[clamp(1rem,1.3vw,1.15rem)] text-ink-2 max-w-[46ch] mb-9 leading-relaxed">
+          {heroSubtitle}
+        </p>
+        <div class="flex gap-3 flex-wrap">
+          <a href={primaryCtaUrl} class="btn">
+            {primaryCtaLabel} <span class="btn__arrow">→</span>
+          </a>
+          <a href={secondaryCtaUrl} class="btn btn--ghost">
+            {secondaryCtaLabel}
+          </a>
+        </div>
+      </div>
+
+      <div class="relative bleed-right">
+        <HeroCarousel images={home?.heroImages ?? []} />
+      </div>
+    </div>
+  </section>
+
+  {/* ============ FEATURED PROJECTS ============ */}
+  <section class="section relative" id="projects">
+    <div class="wrap">
+      <SectionHead
+        eyebrow="Free for everyone"
+        title={featuredHeading}
+        viewAllHref="/projects"
+        viewAllLabel="View all"
+      />
+
+      {featured.length > 0 ? (
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+          {featured.map((p, i) => <ProjectCard project={p} index={i} />)}
+        </div>
+      ) : (
+        <div class="text-center py-12 text-ink-3">
+          <p class="text-lg">
+            No projects yet. Add some in <span class="font-bold">Sanity → Projects</span>
+            and they'll appear here automatically.
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  {/* ============ ABOUT TEASER ============ */}
+  <section class="section relative overflow-hidden" style="background: var(--teal); color: var(--surface);">
+    <div class="blob" style="top: -100px; right: 8%; width: 240px; height: 240px; background: var(--teal-d); opacity: 0.4;"></div>
+    <div class="blob" style="bottom: -60px; left: -40px; width: 180px; height: 180px; background: var(--pink-d); opacity: 0.35;"></div>
+
+    <div class="wrap grid grid-cols-1 lg:grid-cols-[0.85fr_1.15fr] gap-10 lg:gap-16 items-center relative z-10">
+      <div
+        class="aspect-[4/5] max-w-[360px] w-full mx-auto rounded-md border-[2.5px] border-ink relative -rotate-1"
+        style="background: linear-gradient(135deg, #FFE5A0 0%, #F5C9D5 100%); box-shadow: 8px 8px 0 var(--ink);"
+      >
+        <div class="absolute inset-3 border border-dashed border-ink/45 rounded-md"></div>
+        <div class="absolute inset-0 flex items-center justify-center">
+          <span class="font-script font-bold text-2xl text-ink/60">Photo of Abi</span>
+        </div>
+      </div>
+      <div>
+        <div class="eyebrow eyebrow--cream mb-6" style="color: var(--cream);">Hi, I'm Abi</div>
+        <div class="font-script font-bold text-[5rem] leading-[0.5] mb-2" style="color: var(--cream);">"</div>
+        <p class="font-display font-semibold text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.2] mb-6 -tracking-[0.02em]" style="font-variation-settings: 'opsz' 96;">
+          {aboutQuote}
+        </p>
+        <p class="text-white/80 leading-relaxed max-w-[56ch] mb-8">
+          {aboutTeaser}
+        </p>
+        <a
+          href="/about"
+          class="btn"
+          style="background: var(--cream); color: var(--ink); box-shadow: 3px 3px 0 var(--ink);"
+        >
+          Read my story <span class="btn__arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {/* ============ MARQUEE ============ */}
+  <Marquee items={settings?.marqueeItems} />
+
+  {/* ============ NEWSLETTER ============ */}
+  <section class="py-16 sm:py-24 text-center relative overflow-hidden">
+    <div class="blob" style="bottom: -80px; right: 5%; width: 200px; height: 200px; background: var(--pink-l);"></div>
+    <div class="blob" style="top: 8%; left: 5%; width: 140px; height: 140px; background: var(--teal-l);"></div>
+
+    <div class="wrap relative z-10 max-w-[640px] mx-auto">
+      <div class="eyebrow eyebrow--centered mb-4">Stay in the loop</div>
+      <h2 class="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] mb-5">
+        Fresh tutorials,
+        <span class="scribble text-[1.05em] -rotate-3">straight to your inbox.</span>
+      </h2>
+      <p class="text-ink-2 text-lg mb-8 leading-relaxed">
+        A short, friendly email when something new goes up. No spam, no fluff, unsubscribe whenever.
+      </p>
+      <form
+        method="POST"
+        action="/api/contact"
+        class="flex gap-2 max-w-[460px] mx-auto bg-surface border-2 border-ink rounded-full pl-5 pr-1.5 py-1.5"
+        style="box-shadow: 5px 5px 0 var(--teal);"
+      >
+        <input type="hidden" name="subject" value="newsletter" />
+        <input type="hidden" name="message" value="Newsletter signup" />
+        <input
+          type="email"
+          name="email"
+          placeholder="your@email.com"
+          required
+          autocomplete="email"
+          class="flex-1 min-w-0 border-0 bg-transparent text-ink text-base outline-none"
+        />
+        <button
+          type="submit"
+          class="bg-ink text-surface px-5 py-2.5 rounded-full font-bold text-sm transition-colors hover:bg-teal"
+        >
+          Subscribe
+        </button>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
