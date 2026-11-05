@@ -34,11 +34,11 @@ const id = (name: string) => `${type}-${name}`;
         </p>
         <p class="field">
           <label for={id('length')}>How long do you need?</label>
-          <select id={id('length')} name="length" data-length>
-            <option value="1 hour" data-price="60">1 hour</option>
-            <option value="1.5 hours" data-price="90">1½ hours</option>
-            <option value="2 hours" data-price="120">2 hours</option>
-            <option value="Not sure yet" data-price="">Not sure yet</option>
+          <select id={id('length')} name="length">
+            <option value="1 hour">1 hour</option>
+            <option value="1.5 hours">1½ hours</option>
+            <option value="2 hours">2 hours</option>
+            <option value="Not sure yet">Not sure yet</option>
           </select>
         </p>
       </div>

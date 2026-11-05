@@ -1,7 +1,17 @@
 ---
 import EnquiryForm from '../components/EnquiryForm.astro';
 import { EMAIL, YOUTUBE_URL } from '../site';
+import { getVideos, thumb, watchUrl, formatViews, formatDate, type Video } from '../lib/youtube';
 import '../styles.css';
+
+// Rendered on Vercel and cached at the edge for 6 hours, so the video lists stay current.
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'public, max-age=0, s-maxage=21600, stale-while-revalidate=86400');
+const { latest, popular } = await getVideos(3);
+const videoLists = [
+  { title: 'Latest videos', videos: latest, meta: (v: Video) => formatDate(v.published) },
+  { title: 'Most watched', videos: popular, meta: (v: Video) => formatViews(v.views) },
+];
 
 const heroPhotos = [
   { src: '/photos/abi-in-the-den.webp', alt: 'Abi smiling at her Janome sewing machine in the den, with a red dress on a mannequin behind her', w: 1151, h: 1151 },
@@ -34,14 +44,26 @@ const year = new Date().getFullYear();
       <div class="hero-card">
         <div class="stripe" aria-hidden="true">{Array.from({ length: 40 }, () => <span></span>)}</div>
         <div class="hero-body">
-          <p class="wordmark" data-reveal>Abi's Den</p>
-          <h1 data-reveal>Welcome to Abi's site</h1>
+          <!-- <p class="wordmark" data-reveal>Abi's Den</p> -->
+          <h1 data-reveal>Welcome to Abi's Den</h1>
           <p class="hero-lead" data-reveal>
-            I'm a technical machinist who shows you how to use your machine properly on <a href={YOUTUBE_URL} target="_blank" rel="noopener">YouTube</a>.
+            If you don't know me, I'm a sewing professional who shows you how to use your machine properly on <a href={YOUTUBE_URL} target="_blank" rel="noopener">YouTube</a>.
           </p>
-          <a class="button" href="#call" data-reveal>Book a one-to-one call</a>
+          <div class="hero-actions" data-reveal>
+            <a class="button" href="#call">
+              Book a one-to-one call
+              <span class="badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+              </span>
+            </a>
+            <a class="button button-alt" href="#repair">
+              Book a machine repair
+              <span class="badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path fill-rule="evenodd" transform="translate(12 12) scale(1.3) rotate(-45) translate(-12 -12)" d="M3.5 10.6 L14.4 10.1 A4.3 4.3 0 0 1 22.2 10.5 L18.9 10.5 Q18.3 10.5 18.3 11.1 L18.3 12.9 Q18.3 13.5 18.9 13.5 L22.2 13.5 A4.3 4.3 0 0 1 14.4 13.9 L3.5 13.4 A1.4 1.4 0 0 1 3.5 10.6 Z M4.75 12 a0.75 0.75 0 1 0 -1.5 0 a0.75 0.75 0 1 0 1.5 0 Z"/></svg>
+              </span>
+            </a>
+          </div>
           <nav class="hero-links" aria-label="On this page" data-reveal>
-            <a href="#repair">Book a machine repair</a>
             <a href={YOUTUBE_URL} target="_blank" rel="noopener">Watch on YouTube</a>
             <a href={`mailto:${EMAIL}`}>Email Abi</a>
           </nav>
@@ -55,7 +77,7 @@ const year = new Date().getFullYear();
     </header>
 
     <main>
-      <!-- One-to-one call: the ticket, then the coupon -->
+      <!-- One-to-one call: details and form on one ticket -->
       <section class="call" id="call" aria-labelledby="call-title">
         <article class="ticket">
           <div class="ticket-main">
@@ -63,6 +85,7 @@ const year = new Date().getFullYear();
             <p class="ticket-lead" data-reveal>
               I'll teach you how to use your machine properly or answer any questions you have in a one to one video call.
             </p>
+            <p class="ticket-price" data-reveal>Starts at £60/hr</p>
             <ul class="ticket-terms" data-reveal>
               <li>Sewing techniques, help with a project, or guidance with your machine.</li>
               <li>Payment is due upfront when booking.</li>
@@ -70,63 +93,62 @@ const year = new Date().getFullYear();
               <li>For under-18s, a parent or guardian should arrange and be involved in the sessions.</li>
             </ul>
           </div>
-          <div class="ticket-stub">
-            <p class="stub-price">£60</p>
-            <p class="stub-unit">an hour to start</p>
-            <a class="stub-action" href="#call-form">Ask for a call</a>
-          </div>
-        </article>
-
-        <div class="coupon" id="call-form">
-          <div class="coupon-side">
-            <h3 data-reveal>Ask for a call</h3>
-            <p data-reveal>Tell me what you'd like to work on and when suits you. I'll reply by email to fix a time and send payment details.</p>
-            <p class="estimate" data-reveal>
-              <strong data-estimate-price>£60</strong>
-              <span data-estimate-length>for 1 hour</span>
-            </p>
-          </div>
-          <div class="coupon-form">
+          <div class="ticket-form" id="call-form">
             <EnquiryForm type="call" submitLabel="Send my call request" />
           </div>
-        </div>
+        </article>
       </section>
 
-      <!-- Repair: prices set like a workshop price list -->
-      <section class="repair" id="repair" aria-labelledby="repair-title">
-        <div class="repair-head">
-          <h2 id="repair-title" data-reveal>Book your machine in for repair</h2>
-          <p data-reveal>Send me your sewing machine for a service. Payment is due upfront.</p>
-          <img src="/photos/janome.webp" alt="A Janome 2032 sewing machine ready for its service" width="1400" height="1050" loading="lazy" data-reveal />
-        </div>
-        <div class="price-list">
-          <div class="price-group" data-reveal>
-            <h3>The service</h3>
-            <dl>
-              <div><dt>Sewing machine service</dt><dd class="price">from £75</dd><dd class="note">A full service of your machine, paid upfront.</dd></div>
-              <div><dt>Parts</dt><dd class="price">extra</dd><dd class="note">Charged on top, only for what your machine needs.</dd></div>
-              <div><dt>Further repair work</dt><dd class="price">quoted first</dd><dd class="note">If more is needed, I'll tell you the extra cost before going ahead.</dd></div>
-            </dl>
-          </div>
-          <div class="price-group" data-reveal>
-            <h3>Sending it to me</h3>
-            <dl>
-              <div><dt>Postage</dt><dd class="price">paid by you</dd><dd class="note">You pay the postage to send your machine to me.</dd></div>
-              <div><dt>Donated machines</dt><dd class="price">welcome</dd><dd class="note">Please get in touch before sending one so we can arrange the details.</dd></div>
-              <div><dt>Electrical testing</dt><dd class="price">not included</dd><dd class="note">I'm not an electrical engineer, so I can't test or certify a machine's electrical safety.</dd></div>
-            </dl>
-          </div>
-        </div>
-      </section>
-
-      <!-- Repair form: a job card laid on the bench -->
-      <section class="bench" id="repair-form" aria-labelledby="bench-title">
+      <!-- Repair: the price list and the job card laid on the bench -->
+      <section class="bench" id="repair" aria-labelledby="repair-title">
         <img class="bench-photo" src="/photos/machine-stripped-down.webp" alt="A sewing machine with its covers off on Abi's workbench, mid-service" width="2200" height="1650" loading="lazy" />
-        <div class="job-card">
+        <div class="services-card">
+          <h2 id="repair-title" data-reveal>Book your machine in for repair</h2>
+          <p class="services-lead" data-reveal>Send me your sewing machine for a service. Payment is due upfront.</p>
+          <dl class="price-list" data-reveal>
+            <div><dt>Sewing machine service</dt><dd class="price">from £75</dd></div>
+            <div><dt>Parts</dt><dd class="price">extra</dd><dd class="note">Charged on top, only for what your machine needs.</dd></div>
+            <div><dt>Further repair work</dt><dd class="price">quoted first</dd><dd class="note">If more is needed, I'll tell you the extra cost before going ahead.</dd></div>
+            <div><dt>Postage</dt><dd class="price">paid by you</dd><dd class="note">You pay the postage to send your machine to me.</dd></div>
+            <div><dt>Donated machines</dt><dd class="price">welcome</dd><dd class="note">Please get in touch before sending one so we can arrange the details.</dd></div>
+            <div><dt>Electrical testing</dt><dd class="price">not included</dd><dd class="note">I'm not an electrical engineer, so I can't test or certify a machine's electrical safety.</dd></div>
+          </dl>
+        </div>
+        <div class="job-card" id="repair-form">
           <div class="stripe" aria-hidden="true">{Array.from({ length: 24 }, () => <span></span>)}</div>
-          <h2 id="bench-title" data-reveal>Book your machine in</h2>
-          <p data-reveal>Tell me about your machine and I'll reply with how to send it and what happens next.</p>
+          <h3 data-reveal>Tell me about your machine</h3>
+          <p data-reveal>I'll reply with how to send it and what happens next.</p>
           <EnquiryForm type="repair" submitLabel="Send my repair request" />
+        </div>
+      </section>
+
+      <!-- Videos from the channel -->
+      <section class="videos" id="videos" aria-labelledby="videos-title">
+        <div class="videos-head">
+          <h2 id="videos-title" data-reveal>Watch me on YouTube</h2>
+          <a class="button" href={YOUTUBE_URL} target="_blank" rel="noopener" data-reveal>Visit Abi's Sewing Den</a>
+        </div>
+        <div class="video-lists">
+          {videoLists.map((list) => (
+            <div class="video-list">
+              <h3 data-reveal>{list.title}</h3>
+              <ul>
+                {list.videos.map((v, i) => (
+                  <li class={i === 0 ? 'video video-lead' : 'video'} data-reveal>
+                    <a href={watchUrl(v.id)} target="_blank" rel="noopener">
+                      <span class="video-thumb">
+                        <img src={thumb(v.id)} alt="" width="480" height="360" loading="lazy" />
+                      </span>
+                      <span class="video-text">
+                        <span class="video-title">{v.title}</span>
+                        <span class="video-meta">{list.meta(v)}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </section>
     </main>
@@ -143,7 +165,7 @@ const year = new Date().getFullYear();
           <img class="stamp" src="/photos/overlocker-threading.webp" alt="Close-up of an overlocker being threaded" width="714" height="716" loading="lazy" />
           <ul>
             <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-            <li><a href={YOUTUBE_URL} target="_blank" rel="noopener">Abi's Den on YouTube</a></li>
+            <li><a href={YOUTUBE_URL} target="_blank" rel="noopener">Abi's Sewing Den on YouTube</a></li>
             <li><a href="#call">Book a one-to-one call</a></li>
             <li><a href="#repair">Book a machine repair</a></li>
           </ul>
@@ -183,17 +205,6 @@ const year = new Date().getFullYear();
         const sibs = [...(el.parentElement?.querySelectorAll(':scope > [data-reveal]') ?? [])];
         el.style.setProperty('--delay', `${Math.max(0, sibs.indexOf(el)) * 80}ms`);
         io.observe(el);
-      });
-
-      // Live price on the call coupon.
-      const lengthSel = document.querySelector<HTMLSelectElement>('[data-length]');
-      const estLength = document.querySelector('[data-estimate-length]');
-      const estPrice = document.querySelector('[data-estimate-price]');
-      lengthSel?.addEventListener('change', () => {
-        const opt = lengthSel.selectedOptions[0];
-        const price = opt.dataset.price;
-        if (estLength) estLength.textContent = price ? `for ${opt.textContent}` : 'an hour to start';
-        if (estPrice) estPrice.textContent = price ? `£${price}` : '£60/hr';
       });
 
       // Under-18: ask for the parent or guardian.
@@ -240,7 +251,6 @@ const year = new Date().getFullYear();
             form.reset();
             form.classList.remove('was-checked');
             if (guardian) guardian.hidden = true;
-            lengthSel?.dispatchEvent(new Event('change'));
             status.textContent = "Thank you, that's sent. I'll reply by email soon.";
           } catch (err) {
             status.textContent = (err as Error).message;

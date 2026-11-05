@@ -1,20 +1,21 @@
-/* Abi's Den: workshop stationery. Cherry red from the den, white paper, near-black ink, cutting-mat blue. */
+/* Abi's Den: workshop stationery in cream paper and soft lavender, with deep plum ink. */
 :root {
-  --red: #9e1c1e;
-  --red-step: #b5322f;
-  --black: #171011;
-  --paper: #ffffff;
-  --paper-step: #f3eeee;
-  --ink: #1c1415;
-  --soft-ink: #5c4d4e;
-  --accent: #c5ddf1;
-  --accent-ink: #1c1415;
+  --lavender: #ddd2ee;
+  --lavender-soft: #eee8f7;
+  --cream: #f5ede0;
+  --paper: #fffbf4;
+  --paper-step: #f3ebdf;
+  --plum: #5d4485;
+  --plum-deep: #3e2c5b;
+  --ink: #2a2233;
+  --soft-ink: #615769;
+  --white: #ffffff;
 
   --font: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --step-small: 1rem;
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
+  --step-head: clamp(2rem, 1.4rem + 2.4vw, 3.25rem);
   --step-display: clamp(2.75rem, 1.5rem + 4.6vw, 5.75rem);
 
   --m: clamp(16px, 2.4vw, 36px);
@@ -32,7 +33,7 @@ html {
 }
 body {
   margin: 0;
-  background: var(--red);
+  background: var(--lavender);
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--step-body);
@@ -65,34 +66,81 @@ a {
 }
 a:hover {
   text-underline-offset: 0.32em;
+  color: var(--plum);
 }
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--plum);
   outline-offset: 3px;
 }
 ::selection {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--lavender);
+  color: var(--ink);
 }
 
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  position: relative;
   min-height: 56px;
   padding: 0 32px;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--plum);
+  color: var(--white);
   font-weight: 500;
   text-decoration: none;
   transition: transform 0.2s var(--ease), background 0.2s;
 }
 .button:hover {
-  background: var(--red);
+  background: var(--plum-deep);
+  color: var(--white);
   transform: translateY(-2px);
 }
 .button:active {
   transform: translateY(0);
+}
+.button-alt {
+  background: var(--lavender);
+  color: var(--plum-deep);
+}
+.button-alt:hover {
+  background: var(--plum);
+}
+/* little icon tucked on the top-right corner of a button */
+.badge {
+  position: absolute;
+  top: -20px;
+  right: -20px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--plum-deep);
+  color: var(--white);
+  transition: transform 0.3s var(--ease);
+}
+.button:hover .badge {
+  transform: rotate(-12deg) scale(1.08);
+}
+.button-alt .badge {
+  background: var(--plum);
+}
+
+/* The stripe: plum and cream bars, like a ribbon edge */
+.stripe {
+  display: flex;
+  min-width: 0;
+  height: 56px;
+  overflow: hidden;
+  flex: none;
+}
+.stripe span {
+  flex: none;
+  width: 28px;
+  background: var(--plum);
+}
+.stripe span:nth-child(even) {
+  background: var(--paper);
 }
 
 /* ---------- Hero ---------- */
@@ -110,21 +158,6 @@ a:hover {
   background: var(--paper);
   min-height: calc(100svh - 24px);
 }
-.stripe {
-  display: flex;
-  min-width: 0;
-  height: 56px;
-  overflow: hidden;
-  flex: none;
-}
-.stripe span {
-  flex: none;
-  width: 28px;
-  background: var(--ink);
-}
-.stripe span:nth-child(even) {
-  background: var(--paper);
-}
 .hero-body {
   flex: 1;
   display: flex;
@@ -138,7 +171,7 @@ a:hover {
   font-size: var(--step-lead);
   font-weight: 500;
   letter-spacing: -0.03em;
-  color: var(--red);
+  color: var(--plum);
   margin-bottom: clamp(24px, 3vw, 40px);
 }
 .hero h1 {
@@ -152,6 +185,12 @@ a:hover {
   line-height: 1.35;
   max-width: 28ch;
   margin: 36px 0 40px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px 28px;
 }
 .hero-links {
   display: flex;
@@ -167,7 +206,7 @@ a:hover {
   margin: 0;
   height: calc(100svh - 24px);
   overflow: hidden;
-  background: var(--black);
+  background: var(--ink);
 }
 .hero-photos img {
   position: absolute;
@@ -191,14 +230,14 @@ a:hover {
   }
 }
 
-/* ---------- One-to-one call ---------- */
+/* ---------- One-to-one call: one ticket, details left, form right ---------- */
 .call {
-  background: var(--black);
+  background: var(--cream);
   padding: var(--gap) var(--m);
 }
 .ticket {
   display: grid;
-  grid-template-columns: 7fr 3fr;
+  grid-template-columns: 5fr 6fr;
   max-width: 1240px;
   margin: 0 auto;
   background: var(--paper);
@@ -207,7 +246,7 @@ a:hover {
   padding: clamp(28px, 4vw, 56px);
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 24px;
 }
 .ticket-main h2 {
   font-size: var(--step-head);
@@ -216,141 +255,58 @@ a:hover {
 .ticket-lead {
   font-size: var(--step-lead);
   line-height: 1.35;
-  max-width: 34ch;
+  max-width: 30ch;
+}
+.ticket-price {
+  align-self: flex-start;
+  padding: 10px 16px;
+  background: var(--lavender);
+  color: var(--plum-deep);
+  font-size: var(--step-lead);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
 }
 .ticket-terms {
   list-style: none;
   margin: auto 0 0;
-  padding: 16px 0 0;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px 40px;
-}
-.ticket-stub {
-  position: relative;
-  border-left: 6px dotted var(--black);
-  padding: clamp(28px, 3vw, 44px) clamp(20px, 2.4vw, 36px);
+  padding: 24px 0 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  background: var(--paper-step);
+  gap: 12px;
+  font-size: var(--step-small);
+  max-width: 44ch;
 }
-.ticket-stub::before,
-.ticket-stub::after {
+.ticket-form {
+  --f-bg: var(--white);
+  --f-ink: var(--ink);
+  --f-label: var(--ink);
+  --f-place: #8a8092;
+  --f-invalid: var(--plum);
+  --b-bg: var(--plum);
+  --b-ink: var(--white);
+  position: relative;
+  background: var(--lavender-soft);
+  border-left: 6px dotted var(--cream);
+  padding: clamp(28px, 4vw, 52px);
+  scroll-margin-top: 24px;
+}
+/* the notches where the ticket tears */
+.ticket-form::before,
+.ticket-form::after {
   content: '';
   position: absolute;
   left: -20px;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--black);
+  background: var(--cream);
 }
-.ticket-stub::before {
+.ticket-form::before {
   top: -17px;
 }
-.ticket-stub::after {
+.ticket-form::after {
   bottom: -17px;
-}
-.stub-price {
-  font-size: var(--step-display);
-  font-weight: 500;
-  letter-spacing: -0.05em;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  margin: 8px 0 4px;
-}
-.stub-unit {
-  font-size: var(--step-body);
-}
-.stub-action {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  min-height: 56px;
-  margin-top: 32px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 500;
-  text-decoration: none;
-  transition: transform 0.2s var(--ease), background 0.2s;
-}
-.stub-action:hover {
-  background: var(--ink);
-  color: var(--paper);
-  transform: translateY(-2px);
-}
-
-.coupon {
-  --f-bg: var(--red-step);
-  --f-ink: var(--paper);
-  --f-label: var(--paper);
-  --f-place: rgba(255, 255, 255, 0.72);
-  --f-invalid: var(--accent);
-  --b-bg: var(--black);
-  --b-ink: var(--paper);
-  position: relative;
-  display: grid;
-  grid-template-columns: 4fr 6fr;
-  max-width: 1100px;
-  margin: clamp(80px, 9vw, 128px) auto 0;
-  background: var(--red);
-  color: var(--paper);
-  scroll-margin-top: 24px;
-}
-.coupon::before,
-.coupon::after {
-  content: '';
-  position: absolute;
-  left: calc(40% - 17px);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--black);
-}
-.coupon::before {
-  top: -17px;
-}
-.coupon::after {
-  bottom: -17px;
-}
-.coupon-side {
-  padding: clamp(28px, 4vw, 52px);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-.coupon-side h3 {
-  font-size: var(--step-head);
-  max-width: 7ch;
-}
-.coupon-side p {
-  max-width: 30ch;
-}
-.estimate {
-  margin-top: auto;
-  padding-top: 24px;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-}
-.estimate strong {
-  font-size: var(--step-head);
-  font-weight: 500;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  background: var(--accent);
-  color: var(--accent-ink);
-  padding: 10px 16px 12px;
-  font-variant-numeric: tabular-nums;
-  transition: transform 0.25s var(--ease);
-}
-.coupon-form {
-  border-left: 6px dotted var(--black);
-  padding: clamp(28px, 4vw, 52px);
 }
 
 /* ---------- Forms (shared) ---------- */
@@ -391,14 +347,10 @@ a:hover {
 .enquiry select {
   appearance: none;
   cursor: pointer;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23888' stroke-width='2'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23615769' stroke-width='2'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
   padding-right: 40px;
-}
-.enquiry select option {
-  color: var(--ink);
-  background: var(--paper);
 }
 .enquiry textarea {
   resize: vertical;
@@ -429,7 +381,7 @@ a:hover {
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--ink);
+  accent-color: var(--plum);
 }
 .enquiry .check label {
   margin: 0;
@@ -450,11 +402,10 @@ a:hover {
   font: inherit;
   font-weight: 500;
   cursor: pointer;
-  transition: transform 0.2s var(--ease), background 0.2s, color 0.2s;
+  transition: transform 0.2s var(--ease), background 0.2s;
 }
 .submit:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--plum-deep);
   transform: translateY(-2px);
 }
 .submit:disabled {
@@ -465,125 +416,23 @@ a:hover {
 .status:empty {
   display: none;
 }
-.status {
-  font-size: var(--step-body);
-}
 .status.is-error {
   font-weight: 500;
+  color: var(--plum-deep);
 }
 
-/* ---------- Repair price list ---------- */
-.repair {
-  background: var(--paper);
-  padding: var(--gap) var(--m);
-}
-.repair-head h2 {
-  font-size: var(--step-head);
-  margin-bottom: 32px;
-}
-.repair-head p {
-  font-size: var(--step-lead);
-  line-height: 1.35;
-  margin-bottom: 32px;
-  max-width: 30ch;
-}
-.repair-head img {
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  width: 100%;
-  max-width: 420px;
-}
-.price-list {
-  display: grid;
-  gap: 56px;
-  margin-top: 64px;
-}
-@media (min-width: 900px) {
-  .repair {
-    display: grid;
-    grid-template-columns: repeat(12, 1fr);
-    column-gap: 24px;
-  }
-  .repair-head {
-    display: contents;
-  }
-  .repair-head h2 {
-    grid-column: 1 / -1;
-    margin-bottom: clamp(48px, 5vw, 80px);
-  }
-  .repair-head p,
-  .repair-head img {
-    grid-column: 1 / 5;
-  }
-  .repair-head img {
-    max-width: none;
-  }
-  .price-list {
-    grid-column: 6 / -1;
-    grid-row: 2 / span 2;
-    grid-template-columns: 1fr 1fr;
-    column-gap: 64px;
-    align-content: start;
-    margin: 0;
-  }
-}
-.price-group h3 {
-  font-size: var(--step-lead);
-  letter-spacing: -0.02em;
-  margin-bottom: 28px;
-  color: var(--red);
-}
-.price-group dl {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-}
-.price-group dl > div {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  column-gap: 16px;
-  row-gap: 4px;
-}
-.price-group dt {
-  font-weight: 500;
-  font-size: var(--step-lead);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-}
-.price-group dd {
-  margin: 0;
-}
-.price-group .price {
-  font-size: var(--step-lead);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.price-group .note {
-  grid-column: 1 / -1;
-  color: var(--soft-ink);
-  max-width: 36ch;
-}
-
-/* ---------- Repair form on the bench ---------- */
+/* ---------- Repair: price list and job card laid on the bench photo ---------- */
 .bench {
-  --f-bg: var(--paper-step);
-  --f-ink: var(--ink);
-  --f-label: var(--ink);
-  --f-place: #857777;
-  --f-invalid: var(--red);
-  --b-bg: var(--ink);
-  --b-ink: var(--paper);
   position: relative;
   min-height: 100svh;
-  padding: 60px var(--m);
+  /* keep the two cards within 1240px on very wide screens */
+  padding: 60px max(var(--m), calc((100% - 1240px) / 2));
   overflow: hidden;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: flex-start;
-  background: var(--black);
+  gap: 24px;
+  background: var(--ink);
 }
 .bench-photo {
   position: absolute;
@@ -591,7 +440,7 @@ a:hover {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 30% 50%;
+  object-position: 45% 50%;
   transform: scale(1.04);
   transition: transform 6s var(--ease);
 }
@@ -599,18 +448,73 @@ a:hover {
 .bench:focus-within .bench-photo {
   transform: scale(1);
 }
+.services-card,
 .job-card {
   position: relative;
-  width: min(480px, 100%);
   background: var(--paper);
   padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
-.job-card h2 {
+.services-card {
+  width: min(500px, 42%);
+  gap: 20px;
+}
+.services-card h2 {
   font-size: var(--step-head);
-  max-width: 9ch;
+}
+.price-list {
+  margin: 8px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.price-list > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 16px;
+  row-gap: 2px;
+}
+.price-list dt {
+  font-weight: 500;
+}
+.price-list dd {
+  margin: 0;
+}
+.price-list .price {
+  text-align: right;
+  color: var(--plum);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.price-list > div:first-child dt,
+.price-list > div:first-child .price {
+  font-size: var(--step-lead);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.price-list .note {
+  grid-column: 1 / -1;
+  font-size: var(--step-small);
+  color: var(--soft-ink);
+  max-width: 40ch;
+}
+.job-card {
+  --f-bg: var(--paper-step);
+  --f-ink: var(--ink);
+  --f-label: var(--ink);
+  --f-place: #8a8092;
+  --f-invalid: var(--plum);
+  --b-bg: var(--plum);
+  --b-ink: var(--white);
+  width: min(480px, 40%);
+  gap: 14px;
+  scroll-margin-top: 24px;
+}
+.job-card h3 {
+  font-size: var(--step-lead);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
 }
 .job-card > p {
   margin-bottom: 8px;
@@ -618,6 +522,99 @@ a:hover {
 .job-card .stripe {
   margin: -32px -32px 8px;
   height: 20px;
+}
+
+/* ---------- Videos ---------- */
+.videos {
+  background: var(--cream);
+  padding: var(--gap) var(--m);
+}
+.videos > * {
+  max-width: 1240px;
+  margin-inline: auto;
+}
+.videos-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 24px 48px;
+  margin-bottom: clamp(48px, 5vw, 72px);
+}
+.videos-head h2 {
+  font-size: var(--step-head);
+}
+.video-lists {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+}
+.video-list h3 {
+  font-size: var(--step-lead);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--plum);
+  margin-bottom: 24px;
+}
+.video-list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.video a {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 18px;
+  align-items: center;
+  text-decoration: none;
+}
+.video-lead a {
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.video-lead {
+  margin-bottom: 12px;
+}
+.video-thumb {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--ink);
+}
+.video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+.video a:hover .video-thumb img {
+  transform: scale(1.05);
+}
+.video-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-weight: 500;
+  line-height: 1.3;
+  transition: color 0.2s;
+}
+.video-lead .video-title {
+  font-size: var(--step-lead);
+  letter-spacing: -0.02em;
+  -webkit-line-clamp: 2;
+}
+.video a:hover .video-title {
+  color: var(--plum);
+}
+.video-meta {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--step-small);
+  color: var(--soft-ink);
 }
 
 /* ---------- Footer: back of the card ---------- */
@@ -672,7 +669,7 @@ a:hover {
   aspect-ratio: 3 / 4;
   object-fit: cover;
   padding: 6px;
-  background: var(--paper-step);
+  background: var(--lavender);
   align-self: flex-end;
   transform: rotate(3deg);
   transition: transform 0.3s var(--ease);
@@ -728,8 +725,9 @@ html.js [data-reveal].is-in {
   }
   .button,
   .submit,
-  .stub-action,
-  .stamp {
+  .stamp,
+  .badge,
+  .video-thumb img {
     transition: none;
   }
 }
@@ -761,52 +759,36 @@ html.js [data-reveal].is-in {
   .ticket {
     grid-template-columns: 1fr;
   }
-  .ticket-terms {
-    grid-template-columns: 1fr;
-  }
-  .ticket-stub {
+  .ticket-form {
     border-left: 0;
-    border-top: 6px dotted var(--black);
+    border-top: 6px dotted var(--cream);
   }
-  .ticket-stub::before,
-  .ticket-stub::after {
+  .ticket-form::before,
+  .ticket-form::after {
     top: -20px;
     bottom: auto;
   }
-  .ticket-stub::before {
+  .ticket-form::before {
     left: -17px;
   }
-  .ticket-stub::after {
+  .ticket-form::after {
     left: auto;
     right: -17px;
   }
-  .stub-price {
-    font-size: clamp(3.5rem, 18vw, 5.75rem);
-  }
 
-  .coupon {
-    grid-template-columns: 1fr;
-  }
-  .coupon::before,
-  .coupon::after {
-    display: none;
-  }
-  .coupon-form {
-    border-left: 0;
-    border-top: 6px dotted var(--black);
-  }
-  .estimate {
-    padding-top: 8px;
-  }
-  .repair-head img {
-    max-width: none;
-    aspect-ratio: 3 / 2;
-  }
-
+  /* price list first on its own paper, then the photo with the form overlapping it */
   .bench {
-    display: block;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
     padding: 0;
     min-height: 0;
+    background: var(--paper);
+  }
+  .services-card {
+    order: -1;
+    width: auto;
+    padding: var(--gap) var(--m) 48px;
   }
   .bench-photo {
     position: relative;
@@ -814,11 +796,16 @@ html.js [data-reveal].is-in {
   }
   .job-card {
     width: auto;
-    margin: -80px 12px 0;
+    margin: -80px 12px 12px;
     padding: 28px 20px;
   }
   .job-card .stripe {
     margin: -28px -20px 8px;
+  }
+
+  .video-lists {
+    grid-template-columns: 1fr;
+    gap: 72px;
   }
 
   .postcard {
@@ -845,8 +832,5 @@ html.js [data-reveal].is-in {
 @media (max-width: 560px) {
   .enquiry .pair {
     grid-template-columns: 1fr;
-  }
-  .coupon-side h3 {
-    max-width: none;
   }
 }
